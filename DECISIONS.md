@@ -173,3 +173,47 @@ MySQL message queue, developer mode, one store view (EUR only).
   key with its own tag and expiry, 0 = off)); integration 44 (+ `Controller\Submit\IndexTest`: stored submission and answer, form key
   403, field errors, 404s, honeypot, 429 after the configured count, reCAPTCHA rejected/accepted (stubbed verifier), not verified when off
   for the form, redirect URL, non-object body, customer link).
+
+## Milestone 4: email delivery (Base sender, async)
+- **Pipeline (D7):** `SubmitService` stores the submission, then `Model\Delivery\Dispatcher` publishes `{"submission_id": N}` to
+  `perfcommerce.forms.process` (async, default) or calls the `Processor` right away (sync, or when publishing throws — logged as a
+  warning, Base M3's fallback). The dispatcher never throws, so the shopper's answer doesn't depend on delivery.
+- **Queue:** `communication.xml` / `queue_publisher.xml` / `queue_topology.xml` / `queue_consumer.xml` like Base: topic and queue
+  `perfcommerce.forms.process`, exchange `magento`, string payload, no `connection` attribute, `maxIdleTime=60`,
+  `onlySpawnWhenMessageAvailable=1`. `setup:upgrade` created the MySQL queue row.
+- **`Model\Delivery\Processor`** (used by the consumer, the sync path and Resend in M7): loads the current form (`Model\Form\FormLoader`;
+  a deleted form fails the delivery, D15), runs the **steps** (`Model\Delivery\Step\StepInterface`, di.xml list; M6 adds the newsletter
+  sign-up; a failing step is logged in the submission and doesn't stop delivery; Resend skips steps), calls the delivery for the
+  submission's method (`DeliveryPool`, di.xml), then records the attempt (`attempts`, `delivery_log`), sets `delivered`/`failed` and
+  `delivered_at`, and deletes a delivered submission of a form with "Store Submissions" = No (D8). Retryable failures are retried after
+  2 s and 10 s **only from the consumer** (`allowRetries`), never in a web request. An exception from a delivery becomes a failed,
+  non-retryable result. It never throws.
+- **`Model\Delivery\Consumer`:** malformed message or missing submission → logged and acknowledged; otherwise processes with retries
+  inside `State::emulateAreaCode('frontend')` (Base's consumer does the same for sync email rendering).
+- **`Model\Delivery\Email\EmailDelivery`:** owner's decision — Base `EmailSenderInterface` (so Base's async/sync setting applies): store
+  view of the submission, the form's template and sender identity, recipients/CC/BCC from the form (invalid addresses skipped; none
+  valid → failed), reply-to = fixed address or the submitter's email field (only when it holds a valid address). The log message says
+  whether Base queued it or handed it to the mail server. Values are formatted inside a store emulation (locale, translations) that ends
+  before `send()`, because the email template starts its own emulation, which doesn't nest (Base M2).
+- **Template variables (`TemplateVariables`):** `form.{title,identifier}`, `fields[] {name,label,value,text}`,
+  `submission.{id,created_at,page_url,page_title,newsletter,customer}`. Readable values (`ValueFormatter`): option labels from the
+  current definition (the stored value when the option is gone), Yes/No for checkboxes, dates `IntlDateFormatter` MEDIUM and amounts
+  `NumberFormatter` with the submission's currency, both in the store locale.
+- **Found while verifying: Magento's `{{for}}` loop outputs variables unescaped and ignores modifiers.** Checked with the email filter:
+  `{{var x.value}}` outside a loop escapes `<c>`, but inside `{{for f in fields}}` `{{var f.value}}` printed `<c>` raw and
+  `{{var f.value|escape|nl2br}}` / `|raw` printed nothing. The first email therefore had empty values. Since submitted values are
+  untrusted, `label` and `value` are HTML-escaped in PHP (`value` with `<br>` for line breaks) and the template prints them plainly;
+  `text` keeps the unescaped value for plain-text templates. The template documents this in a `{{* … *}}` comment.
+- **Verified by hand (no cron):** a submission through the demo page was `pending` with one message in `perfcommerce.forms.process`;
+  `bin/magento queue:consumers:start perfcommerce.forms.process --max-messages=1` marked it `delivered` ("Email queued by the
+  PerfCommerce email sender.") and `queue:consumers:start perfcommerce.email.send --max-messages=1` delivered it to mailcatcher:
+  subject "New submission: Contact us (demo)", From the store's general identity, To the form's recipient, Reply-To the submitter;
+  Topic "Support", Budget "€1,234.50", date "Dec 1, 2026", Interests "Events, Offers", checkbox "Yes", the message with `<br>` and its
+  `<two> & "three"` escaped.
+- **Test notes:** a class-level `#[Config]` attribute isn't applied by the integration framework; put it on the test methods. Base's
+  sender classes are rebuilt per test with a stubbed `TransportBuilderFactory` returning the framework's `TransportBuilderMock` (Base
+  M3). The sandbox was reinstalled so MysqlMq created our queue.
+- **Tests:** unit 127 (+ `ValueFormatterTest`, `ProcessorTest` (delivered/saved, deleted when not stored, failed kept, retries only when
+  allowed and bounded, steps and their failures, Resend skips steps, missing form, unknown method, exception), `DispatcherTest` (async
+  publish, sync, broken queue fallback)); integration 47 (+ `Model\Delivery\EmailDeliveryTest`: inline email with To/CC/Reply-To, subject,
+  escaped values, option label and line breaks; async queue + consumer; not stored → deleted after delivery).

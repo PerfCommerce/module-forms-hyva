@@ -8,7 +8,9 @@
 <!--@vars {
 "var form.title":"Form title",
 "var form.identifier":"Form identifier",
-"var fields":"Submitted fields (loop: {{for field in fields}} {{var field.label}} {{var field.value}} {{/for}})",
+"var fields":"Submitted fields (loop with for field in fields)",
+"var field.label":"Field label (HTML-escaped)",
+"var field.value":"Field value (HTML-escaped, line breaks as br)",
 "var submission.id":"Submission ID",
 "var submission.created_at":"Submitted at (store time)",
 "var submission.page_url":"Page the form was sent from",
@@ -19,13 +21,16 @@
 
 {{template config_path="design/email/header_template"}}
 
+{{* Inside for loops Magento outputs variables as they are and ignores modifiers: field.label and field.value are
+    HTML-escaped by PerfCommerce_Forms (value with line breaks as br tags). Don't add raw or escape modifiers here. *}}
+
 <p>{{trans "A new submission of %form_title arrived in %store_name." form_title=$form.title store_name=$store.frontend_name}}</p>
 
 <table class="message-details" style="width: 100%; border-collapse: collapse;">
     {{for field in fields}}
     <tr>
         <th style="text-align: left; vertical-align: top; padding: 6px 12px 6px 0; border-bottom: 1px solid #e5e5e5; width: 35%;">{{var field.label}}</th>
-        <td style="vertical-align: top; padding: 6px 0; border-bottom: 1px solid #e5e5e5;">{{var field.value|escape|nl2br}}</td>
+        <td style="vertical-align: top; padding: 6px 0; border-bottom: 1px solid #e5e5e5;">{{var field.value}}</td>
     </tr>
     {{/for}}
     <tr>

@@ -16,6 +16,7 @@ use PerfCommerce\Forms\Api\Data\SubmissionInterfaceFactory;
 use PerfCommerce\Forms\Api\Data\SubmissionStatus;
 use PerfCommerce\Forms\Api\Data\SuccessType;
 use PerfCommerce\Forms\Api\SubmissionRepositoryInterface;
+use PerfCommerce\Forms\Model\Delivery\Dispatcher;
 use PerfCommerce\Forms\Model\Form\FormResolver;
 use PerfCommerce\Forms\Model\Security\CaptchaVerifier;
 use PerfCommerce\Forms\Model\Security\Honeypot;
@@ -24,7 +25,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Handles a submit request after the form key check (the controller's CSRF validation):
- * form → reCAPTCHA → honeypot + rate limit → schema validation → store → hand over for delivery.
+ * form → reCAPTCHA → honeypot + rate limit → schema validation → store → hand over for delivery (Dispatcher).
  */
 class SubmitService
 {
@@ -38,6 +39,7 @@ class SubmitService
      * @param SubmissionRepositoryInterface $submissionRepository
      * @param FilterProvider $filterProvider
      * @param StoreManagerInterface $storeManager
+     * @param Dispatcher $dispatcher
      * @param LoggerInterface $logger
      */
     public function __construct(
@@ -50,6 +52,7 @@ class SubmitService
         private readonly SubmissionRepositoryInterface $submissionRepository,
         private readonly FilterProvider $filterProvider,
         private readonly StoreManagerInterface $storeManager,
+        private readonly Dispatcher $dispatcher,
         private readonly LoggerInterface $logger
     ) {
     }
@@ -121,7 +124,10 @@ class SubmitService
             );
         }
 
-        return $this->success($form, $context, $submission->getSubmissionId());
+        $submissionId = $submission->getSubmissionId();
+        $this->dispatcher->dispatch($submission);
+
+        return $this->success($form, $context, $submissionId);
     }
 
     /**

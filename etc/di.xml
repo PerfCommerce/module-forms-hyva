@@ -93,6 +93,15 @@
         </arguments>
     </type>
 
+    <!-- Delivery methods (DECISIONS D7); other modules may add items: code => DeliveryInterface. -->
+    <type name="PerfCommerce\Forms\Model\Delivery\DeliveryPool">
+        <arguments>
+            <argument name="deliveries" xsi:type="array">
+                <item name="email" xsi:type="object">PerfCommerce\Forms\Model\Delivery\Email\EmailDelivery</item>
+            </argument>
+        </arguments>
+    </type>
+
     <!-- Admin grid collection. Global scope on purpose: an area-scoped "collections" argument replaces the global one
          instead of merging with it, which would unregister every other module's grid collections in the admin. -->
     <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
