@@ -134,3 +134,42 @@ MySQL message queue, developer mode, one store view (EUR only).
   token in the HTML, component config, identities and page JS, consent from config with directives, inactive/unknown (identifier
   tag kept), once per page, modal wrapper with trigger and Modal's page JS, `inline_only`, view model, widget directive, currency
   symbol).
+
+## Milestone 3: submit endpoint (validation, reCAPTCHA, honeypot, rate limit, storage)
+- **Endpoint:** `POST /pcforms/submit` (`Controller\Submit\Index`, `HttpPostActionInterface` + `CsrfAwareActionInterface`), JSON body
+  (max 128 KB, must be a JSON object), JSON answer with `Cache-Control: no-store` and `X-Robots-Tag: noindex`. Codes: 200 success
+  (`title` + filtered `message`, or `redirect`), 400 unreadable/storage error, 403 form key or reCAPTCHA, 404 unknown/inactive form
+  (or another store view's), 422 validation (`errors` per field + summary), 429 rate limit.
+- **Form key:** checked in `validateForCsrf()` from the JSON body (`Model\Security\FormKeyChecker`, constant time against the session
+  key). The CSRF exception carries the JSON **result** (not a separate response object), so the front controller renders it into the
+  app response — a response object of our own was ignored by the integration framework, and the result works in both. No session
+  error message is added (it would show on the next page). Live: a POST without a key answers `403 {"success":false,…}`.
+- **Order (spec):** form → reCAPTCHA (only when enabled for the form; `CaptchaVerifier::verify()` through core's validation config and
+  validator; failures logged with Google's error codes) → honeypot (fake success, nothing stored, logged at info) → rate limit →
+  `Model\Submission\PayloadValidator` → store as `pending`.
+- **Server validation (D3):** values must be an object; unknown keys dropped; a text field given an array/object or invalid UTF-8 is
+  rejected; `ValueSanitizer` (CRLF → LF, control characters removed, newlines only for text areas, at most two blank lines, trim);
+  required; length in code points against the field's effective maximum (255 / 5000); email (Magento's `EmailAddress` validator for
+  email fields and the email format), phone format, pattern; numbers and currency as plain decimals (currency ≤ 2 decimals, stored as
+  `0.00`); real ISO dates; min/max; select/radio values must be options; checkbox groups a list of option values (stored in option
+  order); single checkboxes become `'1'`/`''`; consent must be `true`; total payload ≤ 64 KB.
+- **Context (`RequestContextBuilder`):** store view, customer (session, only when logged in), currency code from the request; posted
+  `store_id` ignored (test proves 99 → 1); page URL kept only if it is an http(s) URL ≤ 2048 chars, title cut to 255, `hutk` only if
+  32 hex chars. The client IP is only used for the rate limit.
+- **Rate limit and proxies:** `RemoteAddress` reads `X-Forwarded-For` (configured in `app/etc/di.xml`) and, without `trustedProxies`,
+  takes the **first** address, which a client can set. Behind Varnish/a load balancer, configure `trustedProxies` for
+  `Magento\Framework\HTTP\PhpEnvironment\RemoteAddress` so the limit can't be dodged (README). Not changed here (instance-wide config).
+- **Storage:** `Model\Submission` (JSON `payload` and `delivery_log`), repository with `deleteOlderThan()` (batched deletes on the
+  `created_at` index, used by M7). Newsletter flag only when the form shows the checkbox and the body sends `true`.
+- **Verified live (headless Chromium on `pc-forms-demo`):** a UI submit replaces the form with the success panel and focuses it; the
+  stored row has store 1, currency EUR, page URL/title, the newsletter flag, `"99.90"` for 99.9 and the group value in option order.
+  Tampered requests sent from the page with its real form key: extra field `is_admin` dropped and `store_id: 99` ignored (stored);
+  missing required → 422 at `email`; wrong types (array for text, unknown option, 3 decimals, "ten", 2026-02-30, unknown group value)
+  → 422 at each field; no consent → 422; honeypot → 200 and no row; unknown form → 404; bad form key → 403.
+- **Test notes:** core's `FrontController` validates a request only once per instance and the instance is shared between dispatches
+  in a test process, so `Controller\Submit\IndexTest` drops it (and `RemoteAddress`, which memoises the address) per request. Rate limit
+  entries outlive the DB rollback, so every test uses its own random client address.
+- **Tests:** unit 115 (+ `ValueSanitizerTest`, `PayloadValidatorTest` (19 invalid cases), `RateLimiterTest` (window, per address, hashed
+  key with its own tag and expiry, 0 = off)); integration 44 (+ `Controller\Submit\IndexTest`: stored submission and answer, form key
+  403, field errors, 404s, honeypot, 429 after the configured count, reCAPTCHA rejected/accepted (stubbed verifier), not verified when off
+  for the form, redirect URL, non-object body, customer link).

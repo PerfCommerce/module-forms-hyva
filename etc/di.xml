@@ -11,6 +11,11 @@
     <preference for="PerfCommerce\Forms\Api\Data\FormSearchResultsInterface"
                 type="PerfCommerce\Forms\Model\FormSearchResults"/>
     <preference for="PerfCommerce\Forms\Api\FormRepositoryInterface" type="PerfCommerce\Forms\Model\FormRepository"/>
+    <preference for="PerfCommerce\Forms\Api\Data\SubmissionInterface" type="PerfCommerce\Forms\Model\Submission"/>
+    <preference for="PerfCommerce\Forms\Api\Data\SubmissionSearchResultsInterface"
+                type="PerfCommerce\Forms\Model\SubmissionSearchResults"/>
+    <preference for="PerfCommerce\Forms\Api\SubmissionRepositoryInterface"
+                type="PerfCommerce\Forms\Model\SubmissionRepository"/>
 
     <!-- Repository getList(): "store_id" filters through the link table. -->
     <virtualType name="PerfCommerceFormsFormFilterProcessor"
