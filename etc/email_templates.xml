@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Email:etc/email_templates.xsd">
+    <!-- ID = config path perfcommerce_forms/email/template with "/" → "_" (the admin template select lists it as default). -->
+    <template id="perfcommerce_forms_email_template" label="PerfCommerce Form Submission" file="submission.html"
+              type="html" module="PerfCommerce_Forms" area="frontend"/>
+</config>

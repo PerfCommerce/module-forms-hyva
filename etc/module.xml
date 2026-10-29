@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
+    <module name="PerfCommerce_Forms">
+        <sequence>
+            <module name="PerfCommerce_Base"/>
+            <module name="PerfCommerce_Modal"/>
+            <module name="Hyva_Theme"/>
+            <module name="Magento_Backend"/>
+            <module name="Magento_Cms"/>
+            <module name="Magento_Customer"/>
+            <module name="Magento_Email"/>
+            <module name="Magento_Newsletter"/>
+            <module name="Magento_Store"/>
+            <module name="Magento_Ui"/>
+            <module name="Magento_Widget"/>
+        </sequence>
+    </module>
+</config>

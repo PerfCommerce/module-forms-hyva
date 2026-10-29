@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <perfcommerce_forms>
+            <general>
+                <consent_text><![CDATA[I agree that my details are stored and used to answer my request, as described in the <a href="/privacy-policy-cookie-restriction-mode">privacy policy</a>.]]></consent_text>
+                <newsletter_text><![CDATA[Yes, send me the newsletter. I can unsubscribe at any time.]]></newsletter_text>
+                <url_param>1</url_param>
+            </general>
+            <delivery>
+                <async>1</async>
+            </delivery>
+            <security>
+                <rate_limit_count>5</rate_limit_count>
+                <rate_limit_window>600</rate_limit_window>
+            </security>
+            <retention>
+                <days>365</days>
+            </retention>
+        </perfcommerce_forms>
+        <recaptcha_frontend>
+            <type_for>
+                <perfcommerce_forms/>
+            </type_for>
+        </recaptcha_frontend>
+    </default>
+</config>

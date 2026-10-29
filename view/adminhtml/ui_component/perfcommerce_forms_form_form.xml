@@ -1,0 +1,1082 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">perfcommerce_forms_form_form.perfcommerce_forms_form_form_data_source</item>
+        </item>
+        <item name="label" xsi:type="string" translate="true">Form</item>
+        <item name="template" xsi:type="string">templates/form/collapsible</item>
+    </argument>
+    <settings>
+        <buttons>
+            <button name="save" class="PerfCommerce\Forms\Block\Adminhtml\Form\Edit\SaveButton"/>
+            <button name="delete" class="PerfCommerce\Forms\Block\Adminhtml\Form\Edit\DeleteButton"/>
+            <button name="back" class="PerfCommerce\Forms\Block\Adminhtml\Form\Edit\BackButton"/>
+        </buttons>
+        <namespace>perfcommerce_forms_form_form</namespace>
+        <dataScope>data</dataScope>
+        <deps>
+            <dep>perfcommerce_forms_form_form.perfcommerce_forms_form_form_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="perfcommerce_forms_form_form_data_source">
+        <argument name="data" xsi:type="array">
+            <item name="js_config" xsi:type="array">
+                <item name="component" xsi:type="string">Magento_Ui/js/form/provider</item>
+            </item>
+        </argument>
+        <settings>
+            <submitUrl path="perfcommerce_forms/form/save"/>
+        </settings>
+        <aclResource>PerfCommerce_Forms::forms</aclResource>
+        <dataProvider class="PerfCommerce\Forms\Ui\DataProvider\Form\FormDataProvider" name="perfcommerce_forms_form_form_data_source">
+            <settings>
+                <requestFieldName>form_id</requestFieldName>
+                <primaryFieldName>form_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <fieldset name="general" sortOrder="10">
+        <settings>
+            <label translate="true">General</label>
+        </settings>
+        <field name="form_id" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <visible>false</visible>
+                <dataScope>form_id</dataScope>
+            </settings>
+        </field>
+        <field name="is_active" sortOrder="10" formElement="checkbox">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">1</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>boolean</dataType>
+                <label translate="true">Enable Form</label>
+                <dataScope>is_active</dataScope>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                        <prefer>toggle</prefer>
+                    </settings>
+                </checkbox>
+            </formElements>
+        </field>
+        <field name="title" sortOrder="20" formElement="input">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="validate-length" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Title</label>
+                <notice translate="true">Admin name, and the heading when the form is shown in a modal.</notice>
+                <dataScope>title</dataScope>
+                <additionalClasses>
+                    <class name="maximum-length-255">true</class>
+                </additionalClasses>
+            </settings>
+        </field>
+        <field name="identifier" sortOrder="30" formElement="input">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="no-marginal-whitespace" xsi:type="boolean">true</rule>
+                    <rule name="validate-length" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Identifier</label>
+                <notice translate="true">Lowercase letters, digits, - and _, starting with a letter (&quot;code-&quot; is reserved for forms declared in code). Used to place the form and in ?pform=&lt;identifier&gt;. Unique per store view.</notice>
+                <dataScope>identifier</dataScope>
+                <additionalClasses>
+                    <class name="maximum-length-128">true</class>
+                </additionalClasses>
+            </settings>
+        </field>
+        <field name="store_ids" sortOrder="40"
+               class="Magento\Store\Ui\Component\Form\Field\StoreView" formElement="multiselect">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">0</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>int</dataType>
+                <label translate="true">Store View</label>
+                <dataScope>store_ids</dataScope>
+            </settings>
+            <formElements>
+                <multiselect>
+                    <settings>
+                        <options class="Magento\Cms\Ui\Component\Listing\Column\Cms\Options"/>
+                    </settings>
+                </multiselect>
+            </formElements>
+        </field>
+        <field name="submit_label" sortOrder="50" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Submit Button Label</label>
+                <notice translate="true">Leave empty for &quot;Submit&quot;.</notice>
+                <dataScope>submit_label</dataScope>
+            </settings>
+        </field>
+        <field name="css_class" sortOrder="60" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">CSS Classes</label>
+                <notice translate="true">Extra classes on the form. Only classes that exist in the theme CSS have an effect.</notice>
+                <dataScope>css_class</dataScope>
+            </settings>
+        </field>
+        <field name="show_newsletter" sortOrder="70" formElement="checkbox">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">0</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>boolean</dataType>
+                <label translate="true">Show Newsletter Checkbox</label>
+                <notice translate="true">Its text comes from Stores → Configuration → PerfCommerce → Forms. Every form also has the mandatory consent checkbox.</notice>
+                <dataScope>show_newsletter</dataScope>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                        <prefer>toggle</prefer>
+                    </settings>
+                </checkbox>
+            </formElements>
+        </field>
+        <field name="recaptcha_enabled" sortOrder="80" formElement="checkbox">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">1</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>boolean</dataType>
+                <label translate="true">Protect with reCAPTCHA</label>
+                <notice translate="true">Applies when reCAPTCHA v3 is enabled for PerfCommerce Forms in Stores → Configuration → Security → Google reCAPTCHA Storefront.</notice>
+                <dataScope>recaptcha_enabled</dataScope>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                        <prefer>toggle</prefer>
+                    </settings>
+                </checkbox>
+            </formElements>
+        </field>
+    </fieldset>
+    <fieldset name="fields_fieldset" sortOrder="20">
+        <settings>
+            <label translate="true">Fields</label>
+            <collapsible>true</collapsible>
+            <opened>true</opened>
+        </settings>
+        <field name="fields_posted" sortOrder="1" formElement="input">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="value" xsi:type="string">1</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <visible>false</visible>
+                <dataScope>fields_posted</dataScope>
+            </settings>
+        </field>
+        <container name="fields_notice" sortOrder="5">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="template" xsi:type="string">ui/form/components/complex</item>
+                    <item name="label" xsi:type="string"/>
+                    <item name="content" xsi:type="string" translate="true">Drag fields to reorder them. Every form also gets a mandatory consent checkbox, the optional newsletter checkbox and a hidden store field.</item>
+                </item>
+            </argument>
+        </container>
+        <dynamicRows name="fields" sortOrder="10" template="ui/dynamic-rows/templates/collapsible">
+            <settings>
+                <addButtonLabel translate="true">Add Field</addButtonLabel>
+                <collapsibleHeader>true</collapsibleHeader>
+                <columnsHeader>false</columnsHeader>
+                <defaultRecord>false</defaultRecord>
+                <pageSize>200</pageSize>
+                <componentType>dynamicRows</componentType>
+                <dndConfig>
+                    <param name="enabled" xsi:type="boolean">true</param>
+                </dndConfig>
+                <additionalClasses>
+                    <class name="admin__field-wide">true</class>
+                </additionalClasses>
+            </settings>
+            <container name="record" component="PerfCommerce_Forms/js/form/components/field-record">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="isTemplate" xsi:type="boolean">true</item>
+                        <item name="is_collection" xsi:type="boolean">true</item>
+                        <item name="componentType" xsi:type="string">container</item>
+                        <item name="positionProvider" xsi:type="string">field.position</item>
+                        <item name="headerLabel" xsi:type="string" translate="true">New Field</item>
+                    </item>
+                </argument>
+                <fieldset name="field" sortOrder="10">
+                    <argument name="data" xsi:type="array">
+                        <item name="config" xsi:type="array">
+                            <item name="opened" xsi:type="boolean">false</item>
+                        </item>
+                    </argument>
+                    <settings>
+                        <label/>
+                        <collapsible>true</collapsible>
+                        <dataScope/>
+                    </settings>
+                    <field name="position" sortOrder="1" formElement="input">
+                        <settings>
+                            <dataType>text</dataType>
+                            <visible>false</visible>
+                            <dataScope>position</dataScope>
+                        </settings>
+                    </field>
+                    <field name="name" sortOrder="10" formElement="input">
+                        <settings>
+                            <validation>
+                                <rule name="required-entry" xsi:type="boolean">true</rule>
+                            </validation>
+                            <dataType>text</dataType>
+                            <label translate="true">Name</label>
+                            <notice translate="true">Lowercase letters, digits and _. Unique in the form. Used in emails, ?&lt;name&gt;= prefill and as the HubSpot property name.</notice>
+                            <dataScope>name</dataScope>
+                        </settings>
+                    </field>
+                    <field name="label" sortOrder="20" formElement="input">
+                        <settings>
+                            <dataType>text</dataType>
+                            <label translate="true">Label</label>
+                            <notice translate="true">Required, except for hidden fields.</notice>
+                            <dataScope>label</dataScope>
+                        </settings>
+                    </field>
+                    <field name="type" sortOrder="30" formElement="select">
+                        <argument name="data" xsi:type="array">
+                            <item name="config" xsi:type="array">
+                                <item name="default" xsi:type="string">text</item>
+                            </item>
+                        </argument>
+                        <settings>
+                            <validation>
+                                <rule name="required-entry" xsi:type="boolean">true</rule>
+                            </validation>
+                            <dataType>text</dataType>
+                            <label translate="true">Type</label>
+                            <dataScope>type</dataScope>
+                        </settings>
+                        <formElements>
+                            <select>
+                                <settings>
+                                    <options class="PerfCommerce\Forms\Model\Source\FieldType"/>
+                                </settings>
+                            </select>
+                        </formElements>
+                    </field>
+                    <field name="required" sortOrder="40" formElement="checkbox">
+                        <argument name="data" xsi:type="array">
+                            <item name="config" xsi:type="array">
+                                <item name="default" xsi:type="number">0</item>
+                            </item>
+                        </argument>
+                        <settings>
+                            <dataType>boolean</dataType>
+                            <label translate="true">Required</label>
+                            <dataScope>required</dataScope>
+                        </settings>
+                        <formElements>
+                            <checkbox>
+                                <settings>
+                                    <valueMap>
+                                        <map name="false" xsi:type="number">0</map>
+                                        <map name="true" xsi:type="number">1</map>
+                                    </valueMap>
+                                </settings>
+                            </checkbox>
+                        </formElements>
+                    </field>
+                    <field name="placeholder" sortOrder="50" formElement="input">
+                        <settings>
+                            <dataType>text</dataType>
+                            <label translate="true">Placeholder</label>
+                            <dataScope>placeholder</dataScope>
+                        </settings>
+                    </field>
+                    <field name="default_value" sortOrder="60" formElement="input">
+                        <settings>
+                            <dataType>text</dataType>
+                            <label translate="true">Default Value</label>
+                            <notice translate="true">Dropdown and radio: an option value. Checkbox group: option values separated by commas. Checkbox: 1 = checked.</notice>
+                            <dataScope>default_value</dataScope>
+                        </settings>
+                    </field>
+                    <field name="width" sortOrder="70" formElement="select">
+                        <argument name="data" xsi:type="array">
+                            <item name="config" xsi:type="array">
+                                <item name="default" xsi:type="string">full</item>
+                            </item>
+                        </argument>
+                        <settings>
+                            <dataType>text</dataType>
+                            <label translate="true">Width</label>
+                            <dataScope>width</dataScope>
+                        </settings>
+                        <formElements>
+                            <select>
+                                <settings>
+                                    <options class="PerfCommerce\Forms\Model\Source\FieldWidth"/>
+                                </settings>
+                            </select>
+                        </formElements>
+                    </field>
+                    <field name="allow_prefill" sortOrder="75" formElement="checkbox">
+                        <argument name="data" xsi:type="array">
+                            <item name="config" xsi:type="array">
+                                <item name="default" xsi:type="number">0</item>
+                            </item>
+                        </argument>
+                        <settings>
+                            <dataType>boolean</dataType>
+                            <label translate="true">Allow Prefill</label>
+                            <notice translate="true">From ?&lt;name&gt;= in the URL, then from the logged-in customer (firstname, lastname, email, telephone). Never for hidden fields.</notice>
+                            <dataScope>allow_prefill</dataScope>
+                        </settings>
+                        <formElements>
+                            <checkbox>
+                                <settings>
+                                    <valueMap>
+                                        <map name="false" xsi:type="number">0</map>
+                                        <map name="true" xsi:type="number">1</map>
+                                    </valueMap>
+                                </settings>
+                            </checkbox>
+                        </formElements>
+                    </field>
+                    <field name="css_class" sortOrder="80" formElement="input">
+                        <settings>
+                            <dataType>text</dataType>
+                            <label translate="true">CSS Classes</label>
+                            <dataScope>css_class</dataScope>
+                        </settings>
+                    </field>
+                    <fieldset name="validation" sortOrder="90">
+                        <settings>
+                            <label translate="true">Validation</label>
+                            <collapsible>false</collapsible>
+                            <dataScope/>
+                        </settings>
+                        <field name="min" sortOrder="10" formElement="input">
+                            <settings>
+                                <dataType>text</dataType>
+                                <label translate="true">Minimum</label>
+                                <notice translate="true">Number and currency: lowest value. Date: earliest date as YYYY-MM-DD.</notice>
+                                <dataScope>min</dataScope>
+                            </settings>
+                        </field>
+                        <field name="max" sortOrder="20" formElement="input">
+                            <settings>
+                                <dataType>text</dataType>
+                                <label translate="true">Maximum</label>
+                                <notice translate="true">Number and currency: highest value. Date: latest date as YYYY-MM-DD.</notice>
+                                <dataScope>max</dataScope>
+                            </settings>
+                        </field>
+                        <field name="min_length" sortOrder="30" formElement="input">
+                            <settings>
+                                <validation>
+                                    <rule name="validate-digits" xsi:type="boolean">true</rule>
+                                </validation>
+                                <dataType>text</dataType>
+                                <label translate="true">Minimum Length</label>
+                                <dataScope>min_length</dataScope>
+                            </settings>
+                        </field>
+                        <field name="max_length" sortOrder="40" formElement="input">
+                            <settings>
+                                <validation>
+                                    <rule name="validate-digits" xsi:type="boolean">true</rule>
+                                </validation>
+                                <dataType>text</dataType>
+                                <label translate="true">Maximum Length</label>
+                                <notice translate="true">Text fields: at most 255 characters, text areas: 5000.</notice>
+                                <dataScope>max_length</dataScope>
+                            </settings>
+                        </field>
+                        <field name="pattern" sortOrder="50" formElement="input">
+                            <settings>
+                                <dataType>text</dataType>
+                                <label translate="true">Pattern</label>
+                                <notice translate="true">Regular expression the whole value must match, e.g. [A-Z]{2}[0-9]{4}. Text, email, phone, text area and hidden fields.</notice>
+                                <dataScope>pattern</dataScope>
+                            </settings>
+                        </field>
+                        <field name="format" sortOrder="60" formElement="select">
+                            <argument name="data" xsi:type="array">
+                                <item name="config" xsi:type="array">
+                                    <item name="default" xsi:type="string"></item>
+                                </item>
+                            </argument>
+                            <settings>
+                                <dataType>text</dataType>
+                                <label translate="true">Format Check</label>
+                                <notice translate="true">Text fields only; email and phone fields always check their format.</notice>
+                                <dataScope>format</dataScope>
+                            </settings>
+                            <formElements>
+                                <select>
+                                    <settings>
+                                        <options class="PerfCommerce\Forms\Model\Source\TextFormat"/>
+                                    </settings>
+                                </select>
+                            </formElements>
+                        </field>
+                    </fieldset>
+                    <dynamicRows name="options" sortOrder="100">
+                        <settings>
+                            <addButtonLabel translate="true">Add Option</addButtonLabel>
+                            <label translate="true">Options</label>
+                            <componentType>dynamicRows</componentType>
+                            <dndConfig>
+                                <param name="enabled" xsi:type="boolean">true</param>
+                            </dndConfig>
+                            <additionalClasses>
+                                <class name="admin__field-wide">true</class>
+                            </additionalClasses>
+                        </settings>
+                        <container name="record" component="Magento_Ui/js/dynamic-rows/record">
+                            <argument name="data" xsi:type="array">
+                                <item name="config" xsi:type="array">
+                                    <item name="isTemplate" xsi:type="boolean">true</item>
+                                    <item name="is_collection" xsi:type="boolean">true</item>
+                                    <item name="componentType" xsi:type="string">container</item>
+                                </item>
+                            </argument>
+                            <field name="label" sortOrder="10" formElement="input">
+                                <settings>
+                                    <validation>
+                                        <rule name="required-entry" xsi:type="boolean">true</rule>
+                                    </validation>
+                                    <dataType>text</dataType>
+                                    <label translate="true">Label</label>
+                                    <dataScope>label</dataScope>
+                                </settings>
+                            </field>
+                            <field name="value" sortOrder="20" formElement="input">
+                                <settings>
+                                    <validation>
+                                        <rule name="required-entry" xsi:type="boolean">true</rule>
+                                    </validation>
+                                    <dataType>text</dataType>
+                                    <label translate="true">Value</label>
+                                    <dataScope>value</dataScope>
+                                </settings>
+                            </field>
+                            <field name="position" sortOrder="30" formElement="input">
+                                <settings>
+                                    <dataType>text</dataType>
+                                    <visible>false</visible>
+                                    <dataScope>position</dataScope>
+                                </settings>
+                            </field>
+                            <actionDelete name="action_delete" sortOrder="40">
+                                <settings>
+                                    <dataType>text</dataType>
+                                    <label translate="true">Actions</label>
+                                    <componentType>actionDelete</componentType>
+                                </settings>
+                            </actionDelete>
+                        </container>
+                    </dynamicRows>
+                </fieldset>
+            </container>
+        </dynamicRows>
+    </fieldset>
+    <fieldset name="success" sortOrder="30">
+        <settings>
+            <label translate="true">After Submit</label>
+            <collapsible>true</collapsible>
+            <opened>true</opened>
+        </settings>
+        <field name="success_type" sortOrder="10" formElement="select">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="string">message</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">After Submit</label>
+                <dataScope>success_type</dataScope>
+                <switcherConfig>
+                    <rules>
+                        <rule name="0">
+                            <value>message</value>
+                            <actions>
+                                <action name="0">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.success.success_title</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="1">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.success.success_message</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="2">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.success.redirect_url</target>
+                                    <callback>hide</callback>
+                                </action>
+                            </actions>
+                        </rule>
+                        <rule name="1">
+                            <value>redirect</value>
+                            <actions>
+                                <action name="0">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.success.success_title</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="1">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.success.success_message</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="2">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.success.redirect_url</target>
+                                    <callback>show</callback>
+                                </action>
+                            </actions>
+                        </rule>
+                    </rules>
+                    <enabled>true</enabled>
+                </switcherConfig>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="PerfCommerce\Forms\Model\Source\SuccessType"/>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <field name="success_title" sortOrder="20" formElement="input">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="string">Thank you!</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Success Title</label>
+                <dataScope>success_title</dataScope>
+            </settings>
+        </field>
+        <field name="success_message" sortOrder="30" formElement="wysiwyg">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="wysiwygConfigData" xsi:type="array">
+                        <item name="height" xsi:type="string">200px</item>
+                        <item name="add_variables" xsi:type="boolean">false</item>
+                        <item name="add_widgets" xsi:type="boolean">false</item>
+                    </item>
+                    <item name="default" xsi:type="string" translate="true">We received your message and will get back to you soon.</item>
+                </item>
+            </argument>
+            <settings>
+                <label translate="true">Success Message</label>
+                <dataScope>success_message</dataScope>
+                <notice translate="true">Replaces the form after a successful submit.</notice>
+            </settings>
+            <formElements>
+                <wysiwyg>
+                    <settings>
+                        <wysiwyg>true</wysiwyg>
+                    </settings>
+                </wysiwyg>
+            </formElements>
+        </field>
+        <field name="redirect_url" sortOrder="40" formElement="input">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Redirect URL</label>
+                <notice translate="true">A store path such as /thank-you or a full http(s) URL.</notice>
+                <dataScope>redirect_url</dataScope>
+            </settings>
+        </field>
+    </fieldset>
+    <fieldset name="display" sortOrder="40">
+        <settings>
+            <label translate="true">Display</label>
+            <collapsible>true</collapsible>
+            <opened>true</opened>
+        </settings>
+        <field name="display_as_modal" sortOrder="10" formElement="checkbox">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">0</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>boolean</dataType>
+                <label translate="true">Display as Modal</label>
+                <notice translate="true">Renders the form in a PerfCommerce modal. Open it with the button below, the view model's trigger attributes, or ?pform=&lt;identifier&gt; on CMS pages.</notice>
+                <dataScope>display_as_modal</dataScope>
+                <switcherConfig>
+                    <rules>
+                        <rule name="0">
+                            <value>0</value>
+                            <actions>
+                                <action name="0">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.display.modal_position</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="1">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.display.modal_width</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="2">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.display.modal_trigger_label</target>
+                                    <callback>hide</callback>
+                                </action>
+                            </actions>
+                        </rule>
+                        <rule name="1">
+                            <value>1</value>
+                            <actions>
+                                <action name="0">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.display.modal_position</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="1">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.display.modal_width</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="2">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.display.modal_trigger_label</target>
+                                    <callback>show</callback>
+                                </action>
+                            </actions>
+                        </rule>
+                    </rules>
+                    <enabled>true</enabled>
+                </switcherConfig>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                        <prefer>toggle</prefer>
+                    </settings>
+                </checkbox>
+            </formElements>
+        </field>
+        <field name="modal_position" sortOrder="20" formElement="select">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="string">center</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Modal Position</label>
+                <dataScope>modal_position</dataScope>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="PerfCommerce\Modal\Model\Source\Position"/>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <field name="modal_width" sortOrder="30" formElement="select">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="string">md</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Modal Width</label>
+                <dataScope>modal_width</dataScope>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="PerfCommerce\Modal\Model\Source\Width"/>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <field name="modal_trigger_label" sortOrder="40" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Button Label</label>
+                <notice translate="true">Renders a button that opens the modal. Leave empty for no button.</notice>
+                <dataScope>modal_trigger_label</dataScope>
+            </settings>
+        </field>
+    </fieldset>
+    <fieldset name="delivery" sortOrder="50">
+        <settings>
+            <label translate="true">Delivery</label>
+            <collapsible>true</collapsible>
+            <opened>true</opened>
+        </settings>
+        <field name="delivery_method" sortOrder="10" formElement="select">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="string">email</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Delivery Method</label>
+                <dataScope>delivery_method</dataScope>
+                <switcherConfig>
+                    <rules>
+                        <rule name="0">
+                            <value>email</value>
+                            <actions>
+                                <action name="0">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_sender</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="1">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_to</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="2">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_reply_to_mode</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="3">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_cc</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="4">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_bcc</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="5">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_template</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="6">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.hubspot_notice</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="7">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.hubspot_form_guid</target>
+                                    <callback>hide</callback>
+                                </action>
+                            </actions>
+                        </rule>
+                        <rule name="1">
+                            <value>hubspot</value>
+                            <actions>
+                                <action name="0">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_sender</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="1">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_to</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="2">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_reply_to_mode</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="3">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_cc</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="4">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_bcc</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="5">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_template</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="6">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_reply_to</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="7">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_reply_to_field</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="8">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.hubspot_notice</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="9">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.hubspot_form_guid</target>
+                                    <callback>show</callback>
+                                </action>
+                            </actions>
+                        </rule>
+                    </rules>
+                    <enabled>true</enabled>
+                </switcherConfig>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="PerfCommerce\Forms\Model\Source\DeliveryMethod"/>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <field name="store_submissions" sortOrder="20" formElement="checkbox">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">1</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>boolean</dataType>
+                <label translate="true">Store Submissions in Magento</label>
+                <notice translate="true">No: a submission is deleted once it has been delivered (failed ones are kept so they can be resent).</notice>
+                <dataScope>store_submissions</dataScope>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                        <prefer>toggle</prefer>
+                    </settings>
+                </checkbox>
+            </formElements>
+        </field>
+        <field name="email_sender" sortOrder="30" formElement="select">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="string">general</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Sender</label>
+                <dataScope>email_sender</dataScope>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="Magento\Config\Model\Config\Source\Email\Identity"/>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <field name="email_to" sortOrder="40" formElement="textarea">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Send To</label>
+                <notice translate="true">One or more addresses, separated by commas or new lines.</notice>
+                <dataScope>email_to</dataScope>
+            </settings>
+        </field>
+        <field name="email_reply_to_mode" sortOrder="50" formElement="select">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="string">none</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Reply-To</label>
+                <dataScope>email_reply_to_mode</dataScope>
+                <switcherConfig>
+                    <rules>
+                        <rule name="0">
+                            <value>none</value>
+                            <actions>
+                                <action name="0">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_reply_to</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="1">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_reply_to_field</target>
+                                    <callback>hide</callback>
+                                </action>
+                            </actions>
+                        </rule>
+                        <rule name="1">
+                            <value>static</value>
+                            <actions>
+                                <action name="0">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_reply_to</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="1">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_reply_to_field</target>
+                                    <callback>hide</callback>
+                                </action>
+                            </actions>
+                        </rule>
+                        <rule name="2">
+                            <value>field</value>
+                            <actions>
+                                <action name="0">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_reply_to</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="1">
+                                    <target>perfcommerce_forms_form_form.perfcommerce_forms_form_form.delivery.email_reply_to_field</target>
+                                    <callback>show</callback>
+                                </action>
+                            </actions>
+                        </rule>
+                    </rules>
+                    <enabled>true</enabled>
+                </switcherConfig>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="PerfCommerce\Forms\Model\Source\ReplyToMode"/>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <field name="email_reply_to" sortOrder="60" formElement="input">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="validate-email" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Reply-To Address</label>
+                <dataScope>email_reply_to</dataScope>
+            </settings>
+        </field>
+        <field name="email_reply_to_field" sortOrder="70" component="PerfCommerce_Forms/js/form/element/reply-to-field" formElement="select">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="caption" xsi:type="string">-- Please Select --</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Reply-To Field</label>
+                <notice translate="true">One of the form's email fields. Save the form after adding a new email field if it isn't listed yet.</notice>
+                <dataScope>email_reply_to_field</dataScope>
+            </settings>
+        </field>
+        <field name="email_cc" sortOrder="80" formElement="textarea">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">CC</label>
+                <notice translate="true">Optional; separated by commas or new lines.</notice>
+                <dataScope>email_cc</dataScope>
+            </settings>
+        </field>
+        <field name="email_bcc" sortOrder="90" formElement="textarea">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">BCC</label>
+                <notice translate="true">Optional; separated by commas or new lines.</notice>
+                <dataScope>email_bcc</dataScope>
+            </settings>
+        </field>
+        <field name="email_template" sortOrder="100" formElement="select">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="string">perfcommerce_forms_email_template</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Email Template</label>
+                <notice translate="true">The default template lists every field. Admin templates based on it (Marketing → Email Templates) are listed too.</notice>
+                <dataScope>email_template</dataScope>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="PerfCommerce\Forms\Model\Source\EmailTemplate"/>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <container name="hubspot_notice" sortOrder="110">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="template" xsi:type="string">ui/form/components/complex</item>
+                    <item name="label" xsi:type="string"/>
+                    <item name="content" xsi:type="string" translate="true">Submissions are sent to HubSpot from the server (after validation and reCAPTCHA). Field names must match the internal names of the HubSpot properties (e.g. firstname, email). The portal ID and the newsletter property are set in Stores → Configuration → PerfCommerce → Forms → HubSpot.</item>
+                    <item name="additionalClasses" xsi:type="string">message message-notice</item>
+                </item>
+            </argument>
+        </container>
+        <field name="hubspot_form_guid" sortOrder="120" formElement="input">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">HubSpot Form GUID</label>
+                <notice translate="true">From the HubSpot form's URL or embed code, e.g. 1a2b3c4d-1234-5678-9abc-0123456789ab.</notice>
+                <dataScope>hubspot_form_guid</dataScope>
+            </settings>
+        </field>
+    </fieldset>
+</form>

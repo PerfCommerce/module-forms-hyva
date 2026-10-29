@@ -1,0 +1,91 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="PerfCommerce\Forms\Api\Data\FormInterface" type="PerfCommerce\Forms\Model\Form"/>
+    <preference for="PerfCommerce\Forms\Api\Data\FormSearchResultsInterface"
+                type="PerfCommerce\Forms\Model\FormSearchResults"/>
+    <preference for="PerfCommerce\Forms\Api\FormRepositoryInterface" type="PerfCommerce\Forms\Model\FormRepository"/>
+
+    <!-- Repository getList(): "store_id" filters through the link table. -->
+    <virtualType name="PerfCommerceFormsFormFilterProcessor"
+                 type="Magento\Framework\Api\SearchCriteria\CollectionProcessor\FilterProcessor">
+        <arguments>
+            <argument name="customFilters" xsi:type="array">
+                <item name="store_id" xsi:type="object">PerfCommerce\Forms\Model\Api\SearchCriteria\CollectionProcessor\FilterProcessor\FormStoreFilter</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="PerfCommerceFormsFormCollectionProcessor"
+                 type="Magento\Framework\Api\SearchCriteria\CollectionProcessor">
+        <arguments>
+            <argument name="processors" xsi:type="array">
+                <item name="filters" xsi:type="object">PerfCommerceFormsFormFilterProcessor</item>
+                <item name="sorting" xsi:type="object">Magento\Framework\Api\SearchCriteria\CollectionProcessor\SortingProcessor</item>
+                <item name="pagination" xsi:type="object">Magento\Framework\Api\SearchCriteria\CollectionProcessor\PaginationProcessor</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="PerfCommerce\Forms\Model\FormRepository">
+        <arguments>
+            <argument name="collectionProcessor" xsi:type="object">PerfCommerceFormsFormCollectionProcessor</argument>
+        </arguments>
+    </type>
+
+    <!-- Option sources of the enums (PerfCommerce Modal's generic enum source). -->
+    <virtualType name="PerfCommerce\Forms\Model\Source\FieldType" type="PerfCommerce\Modal\Model\Source\EnumOptions">
+        <arguments>
+            <argument name="enumClass" xsi:type="string">PerfCommerce\Forms\Api\Data\FieldType</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="PerfCommerce\Forms\Model\Source\FieldWidth" type="PerfCommerce\Modal\Model\Source\EnumOptions">
+        <arguments>
+            <argument name="enumClass" xsi:type="string">PerfCommerce\Forms\Api\Data\FieldWidth</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="PerfCommerce\Forms\Model\Source\TextFormat" type="PerfCommerce\Modal\Model\Source\EnumOptions">
+        <arguments>
+            <argument name="enumClass" xsi:type="string">PerfCommerce\Forms\Api\Data\TextFormat</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="PerfCommerce\Forms\Model\Source\DeliveryMethod"
+                 type="PerfCommerce\Modal\Model\Source\EnumOptions">
+        <arguments>
+            <argument name="enumClass" xsi:type="string">PerfCommerce\Forms\Api\Data\DeliveryMethod</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="PerfCommerce\Forms\Model\Source\SuccessType" type="PerfCommerce\Modal\Model\Source\EnumOptions">
+        <arguments>
+            <argument name="enumClass" xsi:type="string">PerfCommerce\Forms\Api\Data\SuccessType</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="PerfCommerce\Forms\Model\Source\ReplyToMode" type="PerfCommerce\Modal\Model\Source\EnumOptions">
+        <arguments>
+            <argument name="enumClass" xsi:type="string">PerfCommerce\Forms\Api\Data\ReplyToMode</argument>
+        </arguments>
+    </virtualType>
+    <!-- Email templates: the module default (email_templates.xml) plus admin templates based on it. -->
+    <virtualType name="PerfCommerce\Forms\Model\Source\EmailTemplate"
+                 type="Magento\Config\Model\Config\Source\Email\Template">
+        <arguments>
+            <argument name="data" xsi:type="array">
+                <item name="path" xsi:type="string">perfcommerce_forms/email/template</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Admin grid collection. Global scope on purpose: an area-scoped "collections" argument replaces the global one
+         instead of merging with it, which would unregister every other module's grid collections in the admin. -->
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="perfcommerce_forms_form_listing_data_source" xsi:type="string">PerfCommerce\Forms\Model\ResourceModel\Form\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

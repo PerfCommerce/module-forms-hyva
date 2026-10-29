@@ -1,0 +1,39 @@
+{
+    "name": "perfcommerce/module-forms",
+    "description": "PerfCommerce form builder for Hyvä: configurable fields, reCAPTCHA v3, email or HubSpot delivery, submissions log.",
+    "type": "magento2-module",
+    "license": "OSL-3.0",
+    "require": {
+        "php": ">=8.3",
+        "magento/framework": "^103.0.7",
+        "perfcommerce/module-base": "^1.0",
+        "perfcommerce/module-modal": "^1.0",
+        "hyva-themes/magento2-theme-module": "^1.5",
+        "magento/module-backend": "*",
+        "magento/module-cms": "*",
+        "magento/module-config": "*",
+        "magento/module-customer": "*",
+        "magento/module-directory": "*",
+        "magento/module-email": "*",
+        "magento/module-newsletter": "*",
+        "magento/module-store": "*",
+        "magento/module-ui": "*",
+        "magento/module-widget": "*",
+        "magento/module-re-captcha-ui": "*",
+        "magento/module-re-captcha-validation-api": "*",
+        "magento/module-page-builder": "*"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "PerfCommerce\\Forms\\": ""
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

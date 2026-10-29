@@ -1,0 +1,89 @@
+{
+    "perfcommerce_form": {
+        "column": {
+            "form_id": true,
+            "identifier": true,
+            "title": true,
+            "is_active": true,
+            "submit_label": true,
+            "css_class": true,
+            "fields": true,
+            "show_newsletter": true,
+            "recaptcha_enabled": true,
+            "success_type": true,
+            "success_title": true,
+            "success_message": true,
+            "redirect_url": true,
+            "display_as_modal": true,
+            "modal_position": true,
+            "modal_width": true,
+            "modal_trigger_label": true,
+            "delivery_method": true,
+            "store_submissions": true,
+            "email_sender": true,
+            "email_to": true,
+            "email_reply_to_mode": true,
+            "email_reply_to": true,
+            "email_reply_to_field": true,
+            "email_cc": true,
+            "email_bcc": true,
+            "email_template": true,
+            "hubspot_form_guid": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "PERFCOMMERCE_FORM_IDENTIFIER_IS_ACTIVE": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "perfcommerce_form_store": {
+        "column": {
+            "form_id": true,
+            "store_id": true
+        },
+        "index": {
+            "PERFCOMMERCE_FORM_STORE_STORE_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "PERFCOMMERCE_FORM_STORE_FORM_ID_PERFCOMMERCE_FORM_FORM_ID": true,
+            "PERFCOMMERCE_FORM_STORE_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "perfcommerce_form_submission": {
+        "column": {
+            "submission_id": true,
+            "form_id": true,
+            "form_identifier": true,
+            "form_title": true,
+            "store_id": true,
+            "customer_id": true,
+            "status": true,
+            "delivery_method": true,
+            "payload": true,
+            "newsletter": true,
+            "currency_code": true,
+            "page_url": true,
+            "page_title": true,
+            "hutk": true,
+            "delivery_log": true,
+            "attempts": true,
+            "created_at": true,
+            "delivered_at": true
+        },
+        "index": {
+            "PERFCOMMERCE_FORM_SUBMISSION_FORM_ID_CREATED_AT": true,
+            "PERFCOMMERCE_FORM_SUBMISSION_STATUS": true,
+            "PERFCOMMERCE_FORM_SUBMISSION_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "PERFCOMMERCE_FORM_SUBMISSION_FORM_ID_PERFCOMMERCE_FORM_FORM_ID": true,
+            "PERFCOMMERCE_FORM_SUBMISSION_STORE_ID_STORE_STORE_ID": true,
+            "PERFCOMMERCE_FORM_SUBMISSION_CSTR_ID_CSTR_ENTT_ENTT_ID": true
+        }
+    }
+}

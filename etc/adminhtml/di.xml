@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <virtualType name="PerfCommerceFormsFormModifierPool" type="Magento\Ui\DataProvider\Modifier\Pool">
+        <arguments>
+            <argument name="modifiers" xsi:type="array">
+                <item name="fields" xsi:type="array">
+                    <item name="class" xsi:type="string">PerfCommerce\Forms\Ui\DataProvider\Form\Modifier\Fields</item>
+                    <item name="sortOrder" xsi:type="number">10</item>
+                </item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="PerfCommerce\Forms\Ui\DataProvider\Form\FormDataProvider">
+        <arguments>
+            <argument name="modifierPool" xsi:type="object">PerfCommerceFormsFormModifierPool</argument>
+        </arguments>
+    </type>
+</config>

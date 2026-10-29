@@ -1,0 +1,43 @@
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<!--@subject {{trans "New submission: %form_title" form_title=$form.title}} @-->
+<!--@vars {
+"var form.title":"Form title",
+"var form.identifier":"Form identifier",
+"var fields":"Submitted fields (loop: {{for field in fields}} {{var field.label}} {{var field.value}} {{/for}})",
+"var submission.id":"Submission ID",
+"var submission.created_at":"Submitted at (store time)",
+"var submission.page_url":"Page the form was sent from",
+"var submission.newsletter":"Newsletter requested (Yes/No)",
+"var submission.customer":"Customer account (name, or empty for guests)",
+"var store.frontend_name":"Store Name"
+} @-->
+
+{{template config_path="design/email/header_template"}}
+
+<p>{{trans "A new submission of %form_title arrived in %store_name." form_title=$form.title store_name=$store.frontend_name}}</p>
+
+<table class="message-details" style="width: 100%; border-collapse: collapse;">
+    {{for field in fields}}
+    <tr>
+        <th style="text-align: left; vertical-align: top; padding: 6px 12px 6px 0; border-bottom: 1px solid #e5e5e5; width: 35%;">{{var field.label}}</th>
+        <td style="vertical-align: top; padding: 6px 0; border-bottom: 1px solid #e5e5e5;">{{var field.value|escape|nl2br}}</td>
+    </tr>
+    {{/for}}
+    <tr>
+        <th style="text-align: left; vertical-align: top; padding: 6px 12px 6px 0; border-bottom: 1px solid #e5e5e5;">{{trans "Newsletter"}}</th>
+        <td style="vertical-align: top; padding: 6px 0; border-bottom: 1px solid #e5e5e5;">{{var submission.newsletter}}</td>
+    </tr>
+</table>
+
+<p style="color: #666; font-size: 12px;">
+    {{trans "Submission #%id, %created_at" id=$submission.id created_at=$submission.created_at}}<br>
+    {{depend submission.customer}}{{trans "Customer account: %customer" customer=$submission.customer}}<br>{{/depend}}
+    {{depend submission.page_url}}{{trans "Sent from: %page_url" page_url=$submission.page_url}}{{/depend}}
+</p>
+
+{{template config_path="design/email/footer_template"}}

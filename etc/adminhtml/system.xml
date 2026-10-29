@@ -1,0 +1,109 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="perfcommerce_forms" translate="label" sortOrder="30" showInDefault="1" showInWebsite="1"
+                 showInStore="1">
+            <label>Forms</label>
+            <tab>perfcommerce</tab>
+            <resource>PerfCommerce_Forms::config</resource>
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Fixed Fields</label>
+                <field id="consent_text" translate="label comment" type="editor" sortOrder="10" showInDefault="1"
+                       showInWebsite="1" showInStore="1">
+                    <label>Consent Checkbox Text</label>
+                    <comment><![CDATA[Every form has this mandatory checkbox. Link to your privacy policy here.]]></comment>
+                    <frontend_model>PerfCommerce\Forms\Block\Adminhtml\System\Config\Editor</frontend_model>
+                    <validate>required-entry</validate>
+                </field>
+                <field id="newsletter_text" translate="label comment" type="editor" sortOrder="20" showInDefault="1"
+                       showInWebsite="1" showInStore="1">
+                    <label>Newsletter Checkbox Text</label>
+                    <comment><![CDATA[Shown on forms with "Show Newsletter Checkbox" enabled.]]></comment>
+                    <frontend_model>PerfCommerce\Forms\Block\Adminhtml\System\Config\Editor</frontend_model>
+                </field>
+                <field id="url_param" translate="label comment" type="select" sortOrder="30" showInDefault="1"
+                       showInWebsite="1" showInStore="1">
+                    <label>Open Forms from the URL</label>
+                    <comment><![CDATA[On CMS pages, <code>?pform=&lt;identifier&gt;</code> opens that form in a modal.]]></comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+            <group id="delivery" translate="label" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Delivery</label>
+                <field id="async" translate="label comment" type="select" sortOrder="10" showInDefault="1"
+                       showInWebsite="0" showInStore="0">
+                    <label>Deliver Asynchronously</label>
+                    <comment><![CDATA[Newsletter sign-up, email and HubSpot delivery run from the
+                        perfcommerce.forms.process consumer; the shopper gets the success message as soon as the
+                        submission is stored. Emails then follow PerfCommerce → Base → Send Asynchronously.]]></comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+            <group id="security" translate="label" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Spam Protection</label>
+                <comment><![CDATA[reCAPTCHA v3 is enabled for forms under Security → Google reCAPTCHA Storefront →
+                    Storefront → "Enable for PerfCommerce Forms" (and per form).]]></comment>
+                <field id="rate_limit_count" translate="label comment" type="text" sortOrder="10" showInDefault="1"
+                       showInWebsite="0" showInStore="0">
+                    <label>Submissions per IP Address</label>
+                    <comment><![CDATA[Allowed submit attempts per IP address within the period below, across all forms.
+                        0 turns the limit off.]]></comment>
+                    <validate>validate-digits</validate>
+                </field>
+                <field id="rate_limit_window" translate="label" type="text" sortOrder="20" showInDefault="1"
+                       showInWebsite="0" showInStore="0">
+                    <label>Period (seconds)</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                </field>
+            </group>
+            <group id="hubspot" translate="label" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="0">
+                <label>HubSpot</label>
+                <field id="portal_id" translate="label comment" type="text" sortOrder="10" showInDefault="1"
+                       showInWebsite="1" showInStore="0">
+                    <label>Portal ID</label>
+                    <comment><![CDATA[Your HubSpot account ID. Each form sets its own HubSpot form GUID.]]></comment>
+                    <validate>validate-digits</validate>
+                </field>
+                <field id="newsletter_property" translate="label comment" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Newsletter Contact Property</label>
+                    <comment><![CDATA[Internal name of the contact property that receives the newsletter checkbox
+                        ("true"/"false"). Leave empty to not send it.]]></comment>
+                </field>
+                <field id="subscription_type_id" translate="label comment" type="text" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="0">
+                    <label>Newsletter Subscription Type ID</label>
+                    <comment><![CDATA[Optional. Sends the newsletter checkbox as a legal consent communication for this
+                        subscription type.]]></comment>
+                    <validate>validate-digits</validate>
+                </field>
+            </group>
+            <group id="retention" translate="label" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Submissions</label>
+                <field id="days" translate="label comment" type="text" sortOrder="10" showInDefault="1"
+                       showInWebsite="0" showInStore="0">
+                    <label>Keep Submissions for (days)</label>
+                    <comment><![CDATA[Older submissions are deleted every night (GDPR). 0 keeps them forever.]]></comment>
+                    <validate>required-entry validate-digits</validate>
+                </field>
+            </group>
+        </section>
+        <section id="recaptcha_frontend">
+            <group id="type_for">
+                <field id="perfcommerce_forms" translate="label comment" type="select" sortOrder="300"
+                       showInDefault="1" showInWebsite="1" showInStore="0" canRestore="1">
+                    <label>Enable for PerfCommerce Forms</label>
+                    <comment><![CDATA[Only reCAPTCHA v3 Invisible is supported. Each form can still turn it off.]]></comment>
+                    <source_model>PerfCommerce\Forms\Model\Source\CaptchaType</source_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

@@ -1,0 +1,102 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="perfcommerce_form" resource="default" engine="innodb" comment="PerfCommerce form">
+        <column xsi:type="int" name="form_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="varchar" name="identifier" length="128" nullable="false"/>
+        <column xsi:type="varchar" name="title" length="255" nullable="false"/>
+        <column xsi:type="smallint" name="is_active" unsigned="true" nullable="false" default="1"/>
+        <column xsi:type="varchar" name="submit_label" length="255" nullable="true"/>
+        <column xsi:type="varchar" name="css_class" length="255" nullable="true"/>
+        <column xsi:type="mediumtext" name="fields" nullable="false" comment="JSON field definitions (D1)"/>
+        <column xsi:type="smallint" name="show_newsletter" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="smallint" name="recaptcha_enabled" unsigned="true" nullable="false" default="1"/>
+        <column xsi:type="varchar" name="success_type" length="16" nullable="false" default="message"/>
+        <column xsi:type="varchar" name="success_title" length="255" nullable="true"/>
+        <column xsi:type="mediumtext" name="success_message" nullable="true"/>
+        <column xsi:type="text" name="redirect_url" nullable="true"/>
+        <column xsi:type="smallint" name="display_as_modal" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="varchar" name="modal_position" length="16" nullable="false" default="center"/>
+        <column xsi:type="varchar" name="modal_width" length="16" nullable="false" default="md"/>
+        <column xsi:type="varchar" name="modal_trigger_label" length="255" nullable="true"/>
+        <column xsi:type="varchar" name="delivery_method" length="16" nullable="false" default="email"/>
+        <column xsi:type="smallint" name="store_submissions" unsigned="true" nullable="false" default="1"/>
+        <column xsi:type="varchar" name="email_sender" length="32" nullable="false" default="general"/>
+        <column xsi:type="text" name="email_to" nullable="true"/>
+        <column xsi:type="varchar" name="email_reply_to_mode" length="16" nullable="false" default="none"/>
+        <column xsi:type="varchar" name="email_reply_to" length="255" nullable="true"/>
+        <column xsi:type="varchar" name="email_reply_to_field" length="64" nullable="true"/>
+        <column xsi:type="text" name="email_cc" nullable="true"/>
+        <column xsi:type="text" name="email_bcc" nullable="true"/>
+        <column xsi:type="varchar" name="email_template" length="255" nullable="false" default="perfcommerce_forms_email_template"/>
+        <column xsi:type="varchar" name="hubspot_form_guid" length="64" nullable="true"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="form_id"/></constraint>
+        <!-- Serves FormResolver / FormRepository::getByIdentifier() (block, widget, pform endpoint, submit):
+             WHERE identifier = ? AND is_active = 1 (+ store subquery). Also the uniqueness check's SELECT … FOR UPDATE. -->
+        <index referenceId="PERFCOMMERCE_FORM_IDENTIFIER_IS_ACTIVE" indexType="btree">
+            <column name="identifier"/><column name="is_active"/>
+        </index>
+    </table>
+
+    <table name="perfcommerce_form_store" resource="default" engine="innodb" comment="Form to store view">
+        <column xsi:type="int" name="form_id" unsigned="true" nullable="false"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="form_id"/><column name="store_id"/></constraint>
+        <!-- Serves StoreRelation::addStoreFilter(): WHERE store_id IN (<store>, 0) -->
+        <index referenceId="PERFCOMMERCE_FORM_STORE_STORE_ID" indexType="btree"><column name="store_id"/></index>
+        <constraint xsi:type="foreign" referenceId="PERFCOMMERCE_FORM_STORE_FORM_ID_PERFCOMMERCE_FORM_FORM_ID"
+                    table="perfcommerce_form_store" column="form_id" referenceTable="perfcommerce_form"
+                    referenceColumn="form_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="PERFCOMMERCE_FORM_STORE_STORE_ID_STORE_STORE_ID"
+                    table="perfcommerce_form_store" column="store_id" referenceTable="store"
+                    referenceColumn="store_id" onDelete="CASCADE"/>
+    </table>
+
+    <table name="perfcommerce_form_submission" resource="default" engine="innodb" comment="PerfCommerce form submission">
+        <column xsi:type="int" name="submission_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="int" name="form_id" unsigned="true" nullable="true" comment="NULL: form deleted or declared in code"/>
+        <column xsi:type="varchar" name="form_identifier" length="128" nullable="false"/>
+        <column xsi:type="varchar" name="form_title" length="255" nullable="false"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="true"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="true"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" default="pending"/>
+        <column xsi:type="varchar" name="delivery_method" length="16" nullable="false"/>
+        <column xsi:type="mediumtext" name="payload" nullable="false" comment="JSON [{name,label,type,value}] (D2)"/>
+        <column xsi:type="smallint" name="newsletter" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="varchar" name="currency_code" length="3" nullable="true"/>
+        <column xsi:type="text" name="page_url" nullable="true"/>
+        <column xsi:type="varchar" name="page_title" length="255" nullable="true"/>
+        <column xsi:type="varchar" name="hutk" length="64" nullable="true" comment="HubSpot tracking cookie value"/>
+        <column xsi:type="text" name="delivery_log" nullable="true" comment="JSON list of attempts"/>
+        <column xsi:type="smallint" name="attempts" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP"/>
+        <column xsi:type="timestamp" name="delivered_at" nullable="true"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="submission_id"/></constraint>
+        <!-- Serves SubmissionRepository::getList() with form_id filter, newest first (admin "View submissions" from a form):
+             WHERE form_id = ? ORDER BY created_at DESC. Also the index the form_id foreign key needs. -->
+        <index referenceId="PERFCOMMERCE_FORM_SUBMISSION_FORM_ID_CREATED_AT" indexType="btree">
+            <column name="form_id"/><column name="created_at"/>
+        </index>
+        <!-- Serves the grid status filter and MassResend of failed ones: WHERE status = 'failed' -->
+        <index referenceId="PERFCOMMERCE_FORM_SUBMISSION_STATUS" indexType="btree"><column name="status"/></index>
+        <!-- Serves the retention cron (Purger): DELETE … WHERE created_at < ? (batched), and the grid default ORDER BY created_at DESC -->
+        <index referenceId="PERFCOMMERCE_FORM_SUBMISSION_CREATED_AT" indexType="btree"><column name="created_at"/></index>
+        <constraint xsi:type="foreign" referenceId="PERFCOMMERCE_FORM_SUBMISSION_FORM_ID_PERFCOMMERCE_FORM_FORM_ID"
+                    table="perfcommerce_form_submission" column="form_id" referenceTable="perfcommerce_form"
+                    referenceColumn="form_id" onDelete="SET NULL"/>
+        <constraint xsi:type="foreign" referenceId="PERFCOMMERCE_FORM_SUBMISSION_STORE_ID_STORE_STORE_ID"
+                    table="perfcommerce_form_submission" column="store_id" referenceTable="store"
+                    referenceColumn="store_id" onDelete="SET NULL"/>
+        <constraint xsi:type="foreign" referenceId="PERFCOMMERCE_FORM_SUBMISSION_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID"
+                    table="perfcommerce_form_submission" column="customer_id" referenceTable="customer_entity"
+                    referenceColumn="entity_id" onDelete="SET NULL"/>
+    </table>
+</schema>
