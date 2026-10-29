@@ -217,3 +217,31 @@ MySQL message queue, developer mode, one store view (EUR only).
   allowed and bounded, steps and their failures, Resend skips steps, missing form, unknown method, exception), `DispatcherTest` (async
   publish, sync, broken queue fallback)); integration 47 (+ `Model\Delivery\EmailDeliveryTest`: inline email with To/CC/Reply-To, subject,
   escaped values, option label and line breaks; async queue + consumer; not stored → deleted after delivery).
+
+## Milestone 5: HubSpot delivery (ready for credentials)
+- **Server-side only** (spec): `Model\Delivery\HubSpot\HubSpotDelivery`, registered as `hubspot` in the `DeliveryPool`, runs after our
+  validation and reCAPTCHA, from the queue consumer (or inline). The browser never talks to HubSpot.
+- **Client:** `Model\Delivery\HubSpot\Client` POSTs JSON to `https://api.hsforms.com/submissions/v3/integration/submit/{portalId}/{formGuid}`
+  (the unauthenticated "integration" endpoint: no secret involved; the portal ID is website config, the GUID is per form) with
+  Magento's Curl client, 10 s timeout (di argument). Transport errors become status 0.
+- **Body (`PayloadBuilder`):** `fields` = one contact property (`objectTypeId` `0-1`) per non-empty field, named like the form field
+  (the admin notice asks for HubSpot internal property names); checkbox groups `a;b`, checkboxes `true`/`false`, dates `YYYY-MM-DD`,
+  currency as the stored `0.00` string; the configured newsletter property gets `true`/`false`. `context` = `hutk` (the `hubspotutk`
+  cookie posted by the form), `pageUri`, `pageName` — no IP address (never stored, D2). `legalConsentOptions.consent` =
+  `consentToProcess: true` with the store view's consent text as plain text (tags and CMS directives removed) and, when
+  `hubspot/subscription_type_id` is set, the newsletter as a `communications` entry. `submittedAt` = the submission time in ms.
+- **Outcomes:** 2xx delivered; 4xx (except 429) failed with HubSpot's `errors[].message` (or `message`), not retried; 429, 5xx and
+  network errors retryable (the consumer retries after 2 s and 10 s). Missing portal ID or GUID → failed without a request.
+- **Config read at store scope** (`Config::getHubspotPortalId($storeId)`), so the website value applies to its store views. The
+  integration test sets it at store scope because the test framework's mutable config doesn't let store reads inherit a website value.
+- **Verified without credentials:** a submission of the demo form `pc-forms-demo-hubspot` (placeholder GUID
+  `00000000-0000-0000-0000-000000000000`) was accepted for the shopper, and the consumer marked it `failed` with "The HubSpot portal
+  ID is not configured for this website." The live check against a test portal is **pending credentials** (open question 1): set
+  `bin/magento config:set --scope=websites --scope-code=base perfcommerce_forms/hubspot/portal_id <id>` and the form's GUID in the
+  admin (or tell me the GUID), then resend submission 7 (M7) or submit again.
+- **Test isolation:** the shared `DeliveryPool` keeps the delivery instances (and their dependencies) of earlier tests; delivery tests
+  drop it with the deliveries.
+- **Tests:** unit 136 (+ `PayloadBuilderTest`, `HubSpotDeliveryTest`: request, 400/404 not retryable with HubSpot's message, 429/503/
+  timeout retryable, missing portal/GUID); integration 49 (+ `Model\Delivery\HubSpotDeliveryTest` with a stubbed client: payload with
+  email, newsletter property, hutk and consent, status delivered; a 400 marks the submission failed with HubSpot's message).
+- **Demo data:** form `pc-forms-demo-hubspot` (ID 3, HubSpot, placeholder GUID).

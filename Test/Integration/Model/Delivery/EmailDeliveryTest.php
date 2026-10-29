@@ -23,6 +23,7 @@ use PerfCommerce\Base\Model\Email\Sender;
 use PerfCommerce\Base\Model\Email\SyncSender;
 use PerfCommerce\Forms\Api\SubmissionRepositoryInterface;
 use PerfCommerce\Forms\Model\Delivery\Consumer;
+use PerfCommerce\Forms\Model\Delivery\DeliveryPool;
 use PerfCommerce\Forms\Model\Delivery\Dispatcher;
 use PerfCommerce\Forms\Model\Delivery\Email\EmailDelivery;
 use PerfCommerce\Forms\Model\Delivery\Processor;
@@ -53,7 +54,8 @@ class EmailDeliveryTest extends TestCase
      */
     private const SHARED_CLASSES = [
         EmailSenderInterface::class, Sender::class, SyncSender::class, TransportBuilderFactory::class,
-        EmailDelivery::class, Processor::class, Dispatcher::class, Consumer::class, SubmitService::class,
+        EmailDelivery::class, DeliveryPool::class, Processor::class, Dispatcher::class, Consumer::class,
+        SubmitService::class,
     ];
 
     /**

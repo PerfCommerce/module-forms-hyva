@@ -98,6 +98,7 @@
         <arguments>
             <argument name="deliveries" xsi:type="array">
                 <item name="email" xsi:type="object">PerfCommerce\Forms\Model\Delivery\Email\EmailDelivery</item>
+                <item name="hubspot" xsi:type="object">PerfCommerce\Forms\Model\Delivery\HubSpot\HubSpotDelivery</item>
             </argument>
         </arguments>
     </type>
