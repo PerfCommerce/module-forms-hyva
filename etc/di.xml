@@ -79,6 +79,15 @@
         </arguments>
     </virtualType>
 
+    <!-- reCAPTCHA services as proxies: only instantiated after the Magento_ReCaptchaUi check (DECISIONS D16). -->
+    <type name="PerfCommerce\Forms\Model\Security\CaptchaVerifier">
+        <arguments>
+            <argument name="isCaptchaEnabled" xsi:type="object">Magento\ReCaptchaUi\Model\IsCaptchaEnabledInterface\Proxy</argument>
+            <argument name="validationConfigResolver" xsi:type="object">Magento\ReCaptchaUi\Model\ValidationConfigResolverInterface\Proxy</argument>
+            <argument name="validator" xsi:type="object">Magento\ReCaptchaValidationApi\Api\ValidatorInterface\Proxy</argument>
+        </arguments>
+    </type>
+
     <!-- Admin grid collection. Global scope on purpose: an area-scoped "collections" argument replaces the global one
          instead of merging with it, which would unregister every other module's grid collections in the admin. -->
     <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">

@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <!-- Consent/newsletter texts and the captcha markup are in the cached form HTML (DECISIONS D12). -->
+    <event name="admin_system_config_changed_section_perfcommerce_forms">
+        <observer name="perfcommerce_forms_clean_cache"
+                  instance="PerfCommerce\Forms\Observer\CleanFormsCacheOnConfigChange"/>
+    </event>
+    <event name="admin_system_config_changed_section_recaptcha_frontend">
+        <observer name="perfcommerce_forms_clean_cache"
+                  instance="PerfCommerce\Forms\Observer\CleanFormsCacheOnConfigChange"/>
+    </event>
+</config>

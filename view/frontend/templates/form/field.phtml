@@ -1,0 +1,151 @@
+<?php
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Magento\Framework\Escaper;
+use PerfCommerce\Forms\Api\Data\FieldType;
+use PerfCommerce\Forms\Block\Form;
+use PerfCommerce\Forms\Model\Form\Field;
+use PerfCommerce\Forms\ViewModel\FieldRenderer;
+
+/**
+ * One field of a form (rendered by Form::renderField()). The error element is filled by the pcForm component.
+ */
+
+/** @var Form $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+/** @var Field $field */
+
+$renderer = $viewModels->require(FieldRenderer::class);
+$type = $field->getFieldType();
+if ($type === null) {
+    return;
+}
+$id = $block->getFieldHtmlId($field);
+$errorId = $id . '-error';
+$name = $field->name;
+$requiredMark = $field->required ? '<span class="text-red-600" aria-hidden="true"> *</span>' : '';
+$errorHtml = sprintf(
+    '<p class="pc-form-error mt-1 text-sm text-red-600" id="%s" data-pc-error="%s" hidden></p>',
+    $escaper->escapeHtmlAttr($errorId),
+    $escaper->escapeHtmlAttr($name)
+);
+$classes = trim(implode(' ', [
+    'field',
+    $field->required ? 'required' : '',
+    $renderer->getWidthClass($field),
+    (string) $field->cssClass,
+]));
+?>
+<?php if ($type === FieldType::Hidden): ?>
+    <input type="hidden"
+           name="<?= $escaper->escapeHtmlAttr($name) ?>"
+           value="<?= $escaper->escapeHtmlAttr((string) $field->defaultValue) ?>"
+           data-pc-field="<?= $escaper->escapeHtmlAttr($name) ?>">
+<?php elseif ($type === FieldType::Checkbox): ?>
+    <div class="<?= $escaper->escapeHtmlAttr($classes) ?>" data-pc-field="<?= $escaper->escapeHtmlAttr($name) ?>">
+        <div class="flex items-start gap-3">
+            <input type="checkbox"
+                   id="<?= $escaper->escapeHtmlAttr($id) ?>"
+                   name="<?= $escaper->escapeHtmlAttr($name) ?>"
+                   value="1"
+                   class="mt-1 shrink-0"
+                   aria-describedby="<?= $escaper->escapeHtmlAttr($errorId) ?>"
+                   <?= $field->required ? 'required aria-required="true"' : '' ?>
+                   <?= $field->defaultValue === '1' ? 'checked' : '' ?>>
+            <label for="<?= $escaper->escapeHtmlAttr($id) ?>" class="mb-0">
+                <?= $escaper->escapeHtml($field->label) ?><?= /* @noEscape */ $requiredMark ?>
+            </label>
+        </div>
+        <?= /* @noEscape */ $errorHtml ?>
+    </div>
+<?php elseif ($type === FieldType::Radio || $type === FieldType::CheckboxGroup): ?>
+    <?php $inputType = $type === FieldType::Radio ? 'radio' : 'checkbox'; ?>
+    <?php $inputName = $type === FieldType::Radio ? $name : $name . '[]'; ?>
+    <fieldset class="<?= $escaper->escapeHtmlAttr(str_replace('required', '', $classes)) ?> mb-3"
+              data-pc-field="<?= $escaper->escapeHtmlAttr($name) ?>"
+              id="<?= $escaper->escapeHtmlAttr($id) ?>"
+              aria-describedby="<?= $escaper->escapeHtmlAttr($errorId) ?>"
+              <?= $field->required && $type === FieldType::Radio ? 'aria-required="true"' : '' ?>>
+        <legend class="field-label">
+            <?= $escaper->escapeHtml($field->label) ?><?= /* @noEscape */ $requiredMark ?>
+        </legend>
+        <div class="flex flex-col gap-2">
+            <?php foreach ($field->options as $index => $option): ?>
+                <?php $optionId = $id . '-' . $index; ?>
+                <div class="flex items-center gap-3">
+                    <input type="<?= /* @noEscape */ $inputType ?>"
+                           id="<?= $escaper->escapeHtmlAttr($optionId) ?>"
+                           name="<?= $escaper->escapeHtmlAttr($inputName) ?>"
+                           value="<?= $escaper->escapeHtmlAttr($option->value) ?>"
+                           class="shrink-0"
+                           <?= $renderer->isDefault($field, $option->value) ? 'checked' : '' ?>
+                           <?= $field->required && $type === FieldType::Radio ? 'required' : '' ?>>
+                    <label for="<?= $escaper->escapeHtmlAttr($optionId) ?>" class="mb-0">
+                        <?= $escaper->escapeHtml($option->label) ?>
+                    </label>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <?= /* @noEscape */ $errorHtml ?>
+    </fieldset>
+<?php else: ?>
+    <div class="<?= $escaper->escapeHtmlAttr($classes) ?> mb-3" data-pc-field="<?= $escaper->escapeHtmlAttr($name) ?>">
+        <label for="<?= $escaper->escapeHtmlAttr($id) ?>" class="field-label">
+            <?= $escaper->escapeHtml($field->label) ?>
+            <?php if ($type === FieldType::Currency): ?>
+                <span class="sr-only">(<?= $escaper->escapeHtml($renderer->getCurrencySymbol()) ?>)</span>
+            <?php endif; ?>
+        </label>
+        <?php if ($type === FieldType::Textarea): ?>
+            <textarea id="<?= $escaper->escapeHtmlAttr($id) ?>"
+                      name="<?= $escaper->escapeHtmlAttr($name) ?>"
+                      rows="4"
+                      class="form-input w-full"
+                      aria-describedby="<?= $escaper->escapeHtmlAttr($errorId) ?>"
+                      <?= /* @noEscape */ $renderer->getInputAttributes($field)
+                        ?>><?= $escaper->escapeHtml((string) $field->defaultValue) ?></textarea>
+        <?php elseif ($type === FieldType::Select): ?>
+            <select id="<?= $escaper->escapeHtmlAttr($id) ?>"
+                    name="<?= $escaper->escapeHtmlAttr($name) ?>"
+                    class="form-select w-full"
+                    aria-describedby="<?= $escaper->escapeHtmlAttr($errorId) ?>"
+                    <?= $field->required ? 'required aria-required="true"' : '' ?>>
+                <option value=""><?= $escaper->escapeHtml($field->placeholder ?? __('-- Please Select --')) ?></option>
+                <?php foreach ($field->options as $option): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($option->value) ?>"
+                        <?= $renderer->isDefault($field, $option->value) ? 'selected' : '' ?>>
+                        <?= $escaper->escapeHtml($option->label) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        <?php elseif ($type === FieldType::Currency): ?>
+            <div class="input-group w-full">
+                <span class="form-input-addon flex items-center px-3" aria-hidden="true">
+                    <?= $escaper->escapeHtml($renderer->getCurrencySymbol()) ?>
+                </span>
+                <input type="number"
+                       id="<?= $escaper->escapeHtmlAttr($id) ?>"
+                       name="<?= $escaper->escapeHtmlAttr($name) ?>"
+                       value="<?= $escaper->escapeHtmlAttr((string) $field->defaultValue) ?>"
+                       class="form-input w-full"
+                       aria-describedby="<?= $escaper->escapeHtmlAttr($errorId) ?>"
+                       <?= /* @noEscape */ $renderer->getInputAttributes($field) ?>>
+            </div>
+        <?php else: ?>
+            <input type="<?= $escaper->escapeHtmlAttr($renderer->getInputType($field)) ?>"
+                   id="<?= $escaper->escapeHtmlAttr($id) ?>"
+                   name="<?= $escaper->escapeHtmlAttr($name) ?>"
+                   value="<?= $escaper->escapeHtmlAttr((string) $field->defaultValue) ?>"
+                   class="form-input w-full"
+                   aria-describedby="<?= $escaper->escapeHtmlAttr($errorId) ?>"
+                   <?= /* @noEscape */ $renderer->getInputAttributes($field) ?>>
+        <?php endif; ?>
+        <?= /* @noEscape */ $errorHtml ?>
+    </div>
+<?php endif; ?>

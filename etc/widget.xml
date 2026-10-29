@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<widgets xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Widget:etc/widget.xsd">
+    <widget id="perfcommerce_form" class="PerfCommerce\Forms\Block\Widget\Form">
+        <label translate="true">PerfCommerce Form</label>
+        <description translate="true">A form from PerfCommerce → Forms (inline, or its modal and button)</description>
+        <parameters>
+            <parameter name="form_id" xsi:type="select" required="true" visible="true" sort_order="10"
+                       source_model="PerfCommerce\Forms\Model\Source\FormOptions">
+                <label translate="true">Form</label>
+            </parameter>
+        </parameters>
+    </widget>
+</widgets>

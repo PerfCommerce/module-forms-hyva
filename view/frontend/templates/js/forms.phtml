@@ -1,0 +1,320 @@
+<?php
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+declare(strict_types=1);
+
+use Hyva\Theme\ViewModel\HyvaCsp;
+
+/**
+ * Rendered once per page, only on pages with a form (Hyvä page JS dependency of PerfCommerce\Forms\Block\Form).
+ *
+ * The "pcForm" Alpine component (one per form, started by x-defer="intersect"):
+ * - client-side validation from the form's field rules (UX only; the server validates everything again),
+ * - on submit: reCAPTCHA v3 token (when enabled), Hyvä's client-side form key, the HubSpot "hubspotutk" cookie, then
+ *   one JSON POST to the submit endpoint,
+ * - success: the form is replaced by the success message (or the browser is redirected); errors are shown at the
+ *   fields they belong to.
+ * Late-safe: when this script runs after Alpine has started (a form loaded by ?pform=), it registers right away.
+ */
+
+/** @var HyvaCsp $hyvaCsp */
+?>
+<script>
+    (() => {
+        if (window.pcForms) return;
+
+        const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        const PHONE = /^\+?[0-9 ().\/-]{5,32}$/;
+        const DECIMAL = /^-?\d{1,12}(\.(\d+))?$/;
+        const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+        const TEXT_TYPES = ['text', 'email', 'tel', 'textarea', 'hidden'];
+
+        const format = (message, value) => String(message).replace('%1', value);
+        const isEmpty = value => Array.isArray(value) ? value.length === 0 : value === '';
+        const isRealDate = value => {
+            if (!ISO_DATE.test(value)) return false;
+            const date = new Date(value + 'T00:00:00Z');
+            return !isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+        };
+        const getCookie = name => {
+            const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+            return match ? decodeURIComponent(match[1]) : '';
+        };
+
+        /** Inputs of a field (a radio/checkbox group has several). */
+        function inputsOf(form, field) {
+            const name = field.type === 'checkbox_group' ? field.name + '[]' : field.name;
+            return Array.from(form.querySelectorAll('[name="' + CSS.escape(name) + '"]'));
+        }
+
+        /** Current value: string, or a list of values for checkbox groups. */
+        function valueOf(form, field) {
+            const inputs = inputsOf(form, field);
+            if (field.type === 'checkbox_group') {
+                return inputs.filter(input => input.checked).map(input => input.value);
+            }
+            if (field.type === 'radio') {
+                const checked = inputs.find(input => input.checked);
+                return checked ? checked.value : '';
+            }
+            if (field.type === 'checkbox') {
+                return inputs[0] && inputs[0].checked ? '1' : '';
+            }
+            return inputs[0] ? String(inputs[0].value).trim() : '';
+        }
+
+        /** First problem of a value, or ''. */
+        function problemOf(field, value, input, messages) {
+            if (input && input.validity && input.validity.badInput) {
+                return field.type === 'date' ? messages.date : messages.number;
+            }
+            if (isEmpty(value)) {
+                return field.required ? messages.required : '';
+            }
+            if (field.options) {
+                const values = Array.isArray(value) ? value : [value];
+                if (values.some(item => !field.options.includes(item))) return messages.option;
+            }
+            if ((field.type === 'email' || field.format === 'email') && !EMAIL.test(value)) return messages.email;
+            if ((field.type === 'tel' || field.format === 'phone')
+                && (!PHONE.test(value) || (value.match(/\d/g) || []).length < 5)) {
+                return messages.phone;
+            }
+            if (field.type === 'number' || field.type === 'currency') {
+                const match = DECIMAL.exec(value);
+                if (!match) return messages.number;
+                if (field.type === 'currency' && match[2] && match[2].length > 2) return messages.currency;
+                const number = parseFloat(value);
+                if (field.min !== null && number < parseFloat(field.min)) return format(messages.min, field.min);
+                if (field.max !== null && number > parseFloat(field.max)) return format(messages.max, field.max);
+            }
+            if (field.type === 'date') {
+                if (!isRealDate(value)) return messages.date;
+                if (field.min !== null && value < field.min) return format(messages.min, field.min);
+                if (field.max !== null && value > field.max) return format(messages.max, field.max);
+            }
+            if (TEXT_TYPES.includes(field.type)) {
+                const length = Array.from(value).length;
+                if (field.minLength && length < field.minLength) return format(messages.minLength, field.minLength);
+                if (field.maxLength && length > field.maxLength) return format(messages.maxLength, field.maxLength);
+                if (field.pattern) {
+                    try {
+                        if (!new RegExp('^(?:' + field.pattern + ')$', 'u').test(value)) return messages.pattern;
+                    } catch (e) {<?php /* A pattern JS can't compile is left to the server. */ ?>}
+                }
+            }
+            return '';
+        }
+
+        /** reCAPTCHA v3 token; Google's script is loaded by Hyvä's loader on interaction, or here when needed. */
+        function captchaToken(siteKey, action) {
+            return new Promise((resolve, reject) => {
+                if (!window.grecaptcha && !document.querySelector('script[src*="recaptcha/api.js"]')) {
+                    const script = document.createElement('script');
+                    script.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(siteKey);
+                    script.async = true;
+                    document.head.appendChild(script);
+                }
+                const started = Date.now();
+                (function waitForApi() {
+                    if (window.grecaptcha && window.grecaptcha.execute) {
+                        window.grecaptcha.ready(() => {
+                            window.grecaptcha.execute(siteKey, {action}).then(resolve, reject);
+                        });
+                    } else if (Date.now() - started > 10000) {
+                        reject(new Error('reCAPTCHA did not load'));
+                    } else {
+                        setTimeout(waitForApi, 100);
+                    }
+                })();
+            });
+        }
+
+        function component() {
+            return {
+                config: {},
+                submitting: false,
+                attempted: false,
+
+                init() {
+                    this.config = JSON.parse(this.$el.dataset.pcFormConfig || '{}');
+                    this.$refs.form.addEventListener('focusout', event => this.onFieldEvent(event));
+                    this.$refs.form.addEventListener('change', event => this.onFieldEvent(event));
+                    const detail = {form: this.config.form, el: this.$el};
+                    window.dispatchEvent(new CustomEvent('pc-form-init', {detail}));
+                },
+
+                /** After a first submit attempt, re-check a field when the shopper leaves or changes it. */
+                onFieldEvent(event) {
+                    const wrapper = event.target.closest && event.target.closest('[data-pc-field]');
+                    if (!this.attempted || !wrapper) return;
+                    const name = wrapper.dataset.pcField;
+                    if (name === 'consent') {
+                        this.setError('consent', this.consentProblem());
+                        return;
+                    }
+                    const field = this.config.fields.find(item => item.name === name);
+                    if (field) this.setError(name, this.problem(field));
+                },
+
+                problem(field) {
+                    return problemOf(field, valueOf(this.$refs.form, field), inputsOf(this.$refs.form, field)[0],
+                        this.config.messages);
+                },
+
+                consentProblem() {
+                    const consent = this.$refs.form.elements.consent;
+                    return consent && consent.checked ? '' : this.config.messages.consent;
+                },
+
+                setError(name, message) {
+                    const form = this.$refs.form;
+                    const error = form.querySelector('[data-pc-error="' + CSS.escape(name) + '"]');
+                    if (error) {
+                        error.textContent = message || '';
+                        error.hidden = !message;
+                    }
+                    const wrapper = form.querySelector('[data-pc-field="' + CSS.escape(name) + '"]');
+                    if (!wrapper) return;
+                    const targets = wrapper.matches('input, select, textarea, fieldset')
+                        ? [wrapper] : Array.from(wrapper.querySelectorAll('input, select, textarea'));
+                    targets.forEach(el => {
+                        message ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid');
+                    });
+                },
+
+                /** Validate everything; returns the first invalid field's name or ''. */
+                validate() {
+                    let first = '';
+                    this.config.fields.forEach(field => {
+                        const message = this.problem(field);
+                        this.setError(field.name, message);
+                        if (message && !first) first = field.name;
+                    });
+                    const consent = this.consentProblem();
+                    this.setError('consent', consent);
+                    return first || (consent ? 'consent' : '');
+                },
+
+                focusField(name) {
+                    const wrapper = this.$refs.form.querySelector('[data-pc-field="' + CSS.escape(name) + '"]');
+                    const input = wrapper
+                        && (wrapper.matches('input') ? wrapper : wrapper.querySelector('input, select, textarea'));
+                    if (input && input.type !== 'hidden') input.focus();
+                },
+
+                setStatus(message) {
+                    this.$refs.status.textContent = message || '';
+                },
+
+                values() {
+                    const values = {};
+                    this.config.fields.forEach(field => values[field.name] = valueOf(this.$refs.form, field));
+                    return values;
+                },
+
+                async submit() {
+                    if (this.submitting) return;
+                    this.attempted = true;
+                    this.setStatus('');
+                    const invalid = this.validate();
+                    if (invalid) {
+                        this.setStatus(this.config.messages.invalid);
+                        this.focusField(invalid);
+                        return;
+                    }
+
+                    this.submitting = true;
+                    const form = this.$refs.form;
+                    let token = '';
+                    try {
+                        if (this.config.captcha) {
+                            token = await captchaToken(this.config.captcha, this.config.captchaAction);
+                        }
+                    } catch (e) {
+                        this.submitting = false;
+                        this.setStatus(this.config.messages.captcha);
+                        return;
+                    }
+
+                    const body = {
+                        form: this.config.form,
+                        form_key: window.hyva && hyva.getFormKey ? hyva.getFormKey() : '',
+                        values: this.values(),
+                        consent: !!(form.elements.consent && form.elements.consent.checked),
+                        newsletter: !!(form.elements.newsletter && form.elements.newsletter.checked),
+                        store_id: form.elements.store_id ? form.elements.store_id.value : '',
+                        hutk: getCookie('hubspotutk'),
+                        page_url: window.location.href,
+                        page_title: document.title,
+                        pc_website: form.elements.pc_website ? form.elements.pc_website.value : '',
+                        'g-recaptcha-response': token
+                    };
+
+                    try {
+                        const response = await fetch(this.config.url, {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            body: JSON.stringify(body)
+                        });
+                        const data = await response.json().catch(() => ({}));
+                        if (response.ok && data.success) {
+                            this.succeed(data);
+                            return;
+                        }
+                        this.fail(data);
+                    } catch (e) {
+                        this.setStatus(this.config.messages.error);
+                    }
+                    this.submitting = false;
+                },
+
+                succeed(data) {
+                    window.dispatchEvent(new CustomEvent('pc-form-submitted', {detail: {form: this.config.form}}));
+                    if (data.redirect) {
+                        window.location.assign(data.redirect);
+                        return;
+                    }
+                    const success = this.$refs.success;
+                    success.innerHTML = '';
+                    if (data.title) {
+                        const heading = document.createElement('h2');
+                        heading.className = 'text-xl font-medium mb-2';
+                        heading.textContent = data.title;
+                        success.appendChild(heading);
+                    }
+                    const message = document.createElement('div');
+                    <?php /* Admin-authored HTML (WYSIWYG), filtered by the server. */ ?>
+                    message.innerHTML = data.message || '';
+                    success.appendChild(message);
+                    this.$refs.form.hidden = true;
+                    success.hidden = false;
+                    success.focus();
+                },
+
+                fail(data) {
+                    const errors = data.errors || {};
+                    let first = '';
+                    Object.keys(errors).forEach(name => {
+                        this.setError(name, errors[name]);
+                        if (!first) first = name;
+                    });
+                    this.setStatus(data.message || this.config.messages.error);
+                    if (first) this.focusField(first);
+                }
+            };
+        }
+
+        const register = () => Alpine.data('pcForm', component);
+        window.pcForms = {valueOf, problemOf};
+        window.Alpine ? register() : window.addEventListener('alpine:init', register, {once: true});
+    })();
+</script>
+<?php $hyvaCsp->registerInlineScript() ?>

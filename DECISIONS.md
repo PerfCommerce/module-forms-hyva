@@ -85,3 +85,52 @@ MySQL message queue, developer mode, one store view (EUR only).
 - **Not verified in a browser yet:** the admin form builder was checked by integration tests (grid and form render, starter fields,
   field rows with options, save/validation/refill) but not clicked through; that needs the admin login (asked for later, together
   with the other admin checks).
+
+## Milestone 2: storefront rendering, client validation, widget
+- **Rendering path:** `Block\Form` (Base `AbstractCachedBlock`) renders every form: layout XML (`identifier` or `form_id`), the
+  view model `ViewModel\Form::render($identifierOrId)` and the CMS widget "PerfCommerce Form" (`Block\Widget\Form`, parameter
+  `form_id`, options from `Model\Source\FormOptions`). `Model\Form\FormResolver` holds the visibility rules (active, store view
+  or "all"; the store-specific form wins). A form renders once per page (`Model\Form\RenderRegistry`, as Modal D13), because its
+  element IDs are derived from the identifier (`pcf-<identifier>-<field>`) so cached HTML is the same on every page.
+- **Display as modal (D11):** `toHtml()` renders the cached form HTML, then creates PerfCommerce Modal's `Block\Modal` with the
+  `inline` settings (`code-pcform-<identifier>`, title, position, width, trigger label, `html`), outside the block cache. Modal
+  therefore registers its page JS on every render, also when the form HTML is a cache hit. `inline_only` (for the pform endpoint,
+  M6) skips the wrapper. `ViewModel\Form::getTriggerAttributes()` delegates to Modal's view model.
+- **Identities:** `perfcommerce_form_<id>`, `perfcommerce_form_<identifier>` and the generic `perfcommerce_form` (D12); a block that asks
+  for a missing identifier still returns `perfcommerce_form_<identifier>`. The cache key varies by currency only for forms with a
+  currency field (`isCacheVaryByCurrency()`).
+- **Config changes:** `Observer\CleanFormsCacheOnConfigChange` (adminhtml `admin_system_config_changed_section_perfcommerce_forms` and
+  `…_recaptcha_frontend`) cleans the generic tag in the app cache and dispatches `clean_cache_by_tags` with `Model\Cache\FormsTag`, so
+  FPC/Varnish purge every page with a form. Proven in M7's cache tests.
+- **Markup:** Hyvä theme conventions (`field`, `field-label`, `form-input`, `form-select`, `input-group` + `form-input-addon` for the
+  currency symbol, native checkbox/radio styles), a two-column grid from `sm` for half-width fields; radio and checkbox groups are
+  `<fieldset>`/`<legend>`. Every field has an error element (`data-pc-error`) referenced by `aria-describedby`. Constraint
+  attributes (`required`, `maxlength`, `min`, `step`, `inputmode`, `autocomplete`) are hints for browsers and autofill only; the form
+  has `novalidate`, the component and the server validate. Fixed fields: consent (required, label from config through the CMS block
+  filter), optional newsletter, informational `store_id`, honeypot `pc_website` (off screen, `aria-hidden`, `tabindex=-1`,
+  `autocomplete=off`). With reCAPTCHA on, an empty `g-recaptcha-response` input with `data-recaptcha` (so Hyvä's loader fetches
+  Google's script on the first interaction) and the theme's legal notice template.
+- **Component (`js/forms.phtml`, page JS dependency):** one `pcForm` Alpine component per form, started by Hyvä's
+  `x-defer="intersect"` (inside a modal: when it opens). Client validation mirrors the server rules (required, email, phone, decimal,
+  ≤2 decimals for currency, real ISO dates, min/max, length in code points, the admin pattern compiled with the `u` flag, option
+  values); after a first submit attempt each field is re-checked on change/blur. Errors set `aria-invalid`, the status region
+  (`role="alert"`) summarises, focus moves to the first invalid field. Submit: reCAPTCHA v3 token (waits for Hyvä's loader or loads
+  `api.js?render=<key>` itself), `hyva.getFormKey()`, `hubspotutk` cookie, page URL/title, one JSON `fetch`. The spinner only spins
+  with `motion-safe`. The script is late-safe (registers immediately when Alpine already runs) and guarded by `window.pcForms`.
+- **Captcha checks:** `Model\Security\CaptchaVerifier` (form switch + `Magento_ReCaptchaUi` enabled + `type_for/perfcommerce_forms` =
+  `recaptcha_v3` + core `IsCaptchaEnabledInterface`, i.e. keys present). The core services are generated proxies in `di.xml`.
+- **Tailwind:** `Observer\RegisterModuleForHyvaConfig` (`hyva_config_generate_before`) adds `packages/perfcommerce/module-forms`;
+  the build picked up the module's classes (`sm:col-span-1`, `-left-[9999px]`, `motion-safe:animate-spin`). No module CSS file was
+  needed.
+- **Verified (headless Chromium, demo page `pc-forms-demo`):** homepage has no form JS; the demo page has the component script once;
+  an empty submit shows "required" errors on the five required fields and consent, the status summary, focus on the first field and
+  `aria-invalid`; wrong values show the email, phone, currency decimals, min, date max, pattern and min length messages; valid values
+  pass client validation and POST (404 until M3, the only console entry); the modal form opens from its "Request a callback" button in
+  a right drawer and its component starts on open. Screenshot checked (two-column layout, currency symbol, groups, fixed fields).
+- **Demo data:** forms `pc-forms-demo-contact` (all field types, newsletter, reply-to = email field) and `pc-forms-demo-modal` (display as
+  modal, right drawer, trigger "Request a callback"); CMS pages `pc-forms-demo` (both widgets) and `pc-forms-demo-empty` (no form, for
+  the pform check in M6).
+- **Tests:** unit 87 (+ `FieldRendererTest`), integration 33 (+ `Block\FormTest`: all field types and fixed fields, no form key or
+  token in the HTML, component config, identities and page JS, consent from config with directives, inactive/unknown (identifier
+  tag kept), once per page, modal wrapper with trigger and Modal's page JS, `inline_only`, view model, widget directive, currency
+  symbol).

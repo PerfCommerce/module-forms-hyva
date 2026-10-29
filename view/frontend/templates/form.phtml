@@ -1,0 +1,125 @@
+<?php
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use PerfCommerce\Forms\Block\Form;
+
+/**
+ * A form. This HTML is block- and page-cached: no form key, token, customer data or timestamp in it (the form key and
+ * the reCAPTCHA token are added by JavaScript when submitting, prefill happens in the browser).
+ *
+ * The pcForm component (js/forms.phtml) starts when the form nears the viewport (Hyvä x-defer="intersect"); inside a
+ * modal, when the modal opens.
+ */
+
+/** @var Form $block */
+/** @var Escaper $escaper */
+
+$form = $block->getForm();
+if ($form === null) {
+    return;
+}
+$prefix = $block->getHtmlIdPrefix();
+$cssClass = trim('pc-form-form ' . (string) $form->getCssClass());
+?>
+<div class="pc-form"
+     id="<?= $escaper->escapeHtmlAttr($prefix) ?>"
+     data-pc-form="<?= $escaper->escapeHtmlAttr($form->getIdentifier()) ?>"
+     data-pc-form-config="<?= $escaper->escapeHtmlAttr($block->getComponentConfigJson()) ?>"
+     x-data="pcForm"
+     x-defer="intersect">
+    <form class="<?= $escaper->escapeHtmlAttr($cssClass) ?>"
+          method="post"
+          action="<?= $escaper->escapeUrl($block->getSubmitUrl()) ?>"
+          novalidate
+          x-ref="form"
+          @submit.prevent="submit">
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <?php foreach ($form->getFields() as $field): ?>
+                <?= /* @noEscape */ $block->renderField($field) ?>
+            <?php endforeach; ?>
+        </div>
+
+        <div class="field choice required mt-4 items-start" data-pc-field="consent">
+            <input type="checkbox"
+                   id="<?= $escaper->escapeHtmlAttr($prefix) ?>-consent"
+                   name="consent"
+                   value="1"
+                   required
+                   aria-required="true"
+                   aria-describedby="<?= $escaper->escapeHtmlAttr($prefix) ?>-consent-error"
+                   class="mt-1 shrink-0">
+            <label for="<?= $escaper->escapeHtmlAttr($prefix) ?>-consent" class="pc-form-consent">
+                <?= /* @noEscape */ $block->getConsentHtml() ?>
+            </label>
+        </div>
+        <p class="pc-form-error mt-1 text-sm text-red-600"
+           id="<?= $escaper->escapeHtmlAttr($prefix) ?>-consent-error"
+           data-pc-error="consent"
+           hidden></p>
+
+        <?php if ($form->isShowNewsletter()): ?>
+            <div class="field choice mt-3 items-start" data-pc-field="newsletter">
+                <input type="checkbox"
+                       id="<?= $escaper->escapeHtmlAttr($prefix) ?>-newsletter"
+                       name="newsletter"
+                       value="1"
+                       class="mt-1 shrink-0">
+                <label for="<?= $escaper->escapeHtmlAttr($prefix) ?>-newsletter" class="pc-form-newsletter">
+                    <?= /* @noEscape */ $block->getNewsletterHtml() ?>
+                </label>
+            </div>
+        <?php endif; ?>
+
+        <?php /* Informational only: the server always uses the store view of the request. */ ?>
+        <input type="hidden" name="store_id" value="<?= (int) $block->getCurrentStoreId() ?>">
+
+        <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+            <label for="<?= $escaper->escapeHtmlAttr($prefix) ?>-hp"><?= $escaper->escapeHtml(__('Website')) ?></label>
+            <input type="text"
+                   id="<?= $escaper->escapeHtmlAttr($prefix) ?>-hp"
+                   name="<?= $escaper->escapeHtmlAttr($block->getHoneypotName()) ?>"
+                   value=""
+                   tabindex="-1"
+                   autocomplete="off">
+        </div>
+
+        <?php if ($block->isCaptchaEnabled()): ?>
+            <?php /* data-recaptcha: Hyvä's loader fetches Google's script on the first interaction. */ ?>
+            <input type="hidden" name="g-recaptcha-response" value="" data-recaptcha>
+        <?php endif; ?>
+
+        <div id="<?= $escaper->escapeHtmlAttr($prefix) ?>-status"
+             class="pc-form-status mt-4 text-sm text-red-600"
+             role="alert"
+             x-ref="status"></div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-4">
+            <button type="submit"
+                    class="btn btn-primary"
+                    :disabled="submitting"
+                    :aria-busy="submitting ? 'true' : 'false'">
+                <svg x-show="submitting"
+                     x-cloak
+                     class="size-5 motion-safe:animate-spin"
+                     xmlns="http://www.w3.org/2000/svg"
+                     fill="none"
+                     viewBox="0 0 24 24"
+                     aria-hidden="true">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                </svg>
+                <span><?= $escaper->escapeHtml($block->getSubmitLabel()) ?></span>
+            </button>
+        </div>
+
+        <?php if ($block->isCaptchaEnabled()): ?>
+            <?= /* @noEscape */ $block->getCaptchaLegalNoticeHtml() ?>
+        <?php endif; ?>
+    </form>
+    <div class="pc-form-success prose" x-ref="success" tabindex="-1" hidden></div>
+</div>

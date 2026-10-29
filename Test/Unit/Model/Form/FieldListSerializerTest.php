@@ -114,6 +114,7 @@ class FieldListSerializerTest extends TestCase
         self::assertSame(40, (new Field('a', 'A', 'text', maxLength: 40))->getEffectiveMaxLength());
         self::assertSame(255, (new Field('a', 'A', 'text', maxLength: 9000))->getEffectiveMaxLength());
         self::assertSame(5000, (new Field('a', 'A', 'textarea'))->getEffectiveMaxLength());
-        self::assertSame(['x', 'y'], (new Field('a', 'A', 'checkbox_group', defaultValue: 'x, ,y'))->getDefaultValues());
+        $group = new Field('a', 'A', 'checkbox_group', defaultValue: 'x, ,y');
+        self::assertSame(['x', 'y'], $group->getDefaultValues());
     }
 }
