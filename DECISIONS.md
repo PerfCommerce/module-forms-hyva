@@ -290,3 +290,38 @@ MySQL message queue, developer mode, one store view (EUR only).
   account, disabled/guest not allowed/no email); integration 55 (+ `Controller\Form\ModalTest`: dialog without trigger, the three script
   templates, public cache header, noindex, tags; 404s; `Block\PformLoaderTest`: endpoint, generic tag, switched off;
   `CustomerData\FormsSectionTest`: guest empty, customer details with the billing phone).
+
+## Milestone 7: submissions grid, resend, export, retention; cache proof tests
+- **ACL:** `PerfCommerce_Forms::submissions` (grid and view) with children `::submissions_resend` and `::submissions_delete`; menu
+  PerfCommerce → Form Submissions (31).
+- **Grid (`perfcommerce_forms_submission_listing`):** ID, submitted (date range, newest first — the `created_at` index), form title and
+  identifier (text filters; the identifier survives form deletion), store view (filter + core store column), delivery status, method,
+  newsletter, customer ID, values, page, attempts; row action View; mass actions Resend and Delete; core export button (CSV/XML).
+  The grid collection (registered globally, main table/resource model as di arguments) adds `payload_text` ("Label: value" lines),
+  because the export doesn't run column renderers; the grid escapes it, the CSV quotes it.
+- **Payload viewer (`submission/view`):** readable values (`ValueFormatter`, current option labels when the form still exists), all
+  escaped (line breaks as `<br>`), form (link, or "deleted"), time, store view, customer link or Guest, newsletter, page, delivery,
+  and the delivery log. Resend and Delete are small POST forms with the form key, shown only with their ACL resource; the delete
+  confirmation uses `$secureRenderer` (no inline handler).
+- **Resend** (single and mass) = `Processor::process($submission, false, false)`: right away, no retries, no newsletter step (it ran
+  on submit), with the form's **current** settings. A submission whose form was deleted fails with "The form no longer exists." and is
+  kept (`form_id` NULL, D15). A resent submission of a form that doesn't store submissions is deleted after delivery (D8); the page then
+  returns to the grid.
+- **Retention:** `Model\Retention\Purger` (days from config, 0 = keep) → `SubmissionRepository::deleteOlderThan()` (batches of 1000 on
+  the `created_at` index); `etc/crontab.xml` job `perfcommerce_forms_purge_submissions` at 03:30 (`Cron\PurgeSubmissions`, logs the
+  count); `bin/magento perfcommerce:forms:purge-submissions [--days=N]`. No cron in the container: verified by hand with two
+  back-dated rows (400 and 30 days): the default (365) deleted one, `--days=20` the other, `--days=x` is refused, `--days=0` deletes
+  nothing.
+- **Cache proof (`Block\FormCacheTest`, CLAUDE.md §6):** saving a form cleans its block cache entry and purges its pages while another
+  form's entry and page stay; deleting cleans; creating a missing form purges pages that asked for its identifier; the config-change
+  observer cleans every form and its pages; Refresh of `perfcommerce_forms` cleans the entries and disabling it stops block caching;
+  only forms with a currency field vary by currency (never by customer group); a modal form registers Modal's page JS also when its
+  HTML is a block cache hit (D11). **Mutation checks:** without the generic `perfcommerce_form` identity the config test fails; with
+  core `AbstractModel` instead of Base's `AbstractCachedModel` "other forms stay cached" fails (the generic tag collides with the cache
+  type tag, Base's 2026-10-19 note). Both restored.
+- **Test notes:** one admin dispatch per test (a second POST in the same test didn't run reliably with the shared front controller,
+  M3); a 30-day retention test date must not cross a short month (June 30 − 30 days is May 31).
+- **Not verified in a browser yet:** grid, filters, export download and the view page were covered by integration tests (grid renders,
+  collection text and order, view escaping and ACL, resend/mass resend/mass delete) but not clicked through; that needs the admin login.
+- **Tests:** unit 142; integration 79 (+ submission `IndexTest`, `ViewTest`, `ResendTest`, `Model\Retention\PurgerTest`,
+  `Block\FormCacheTest`).

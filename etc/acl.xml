@@ -12,6 +12,13 @@
             <resource id="Magento_Backend::admin">
                 <resource id="PerfCommerce_Base::perfcommerce">
                     <resource id="PerfCommerce_Forms::forms" title="Forms" translate="title" sortOrder="30"/>
+                    <resource id="PerfCommerce_Forms::submissions" title="Form Submissions" translate="title"
+                              sortOrder="31">
+                        <resource id="PerfCommerce_Forms::submissions_resend" title="Resend" translate="title"
+                                  sortOrder="10"/>
+                        <resource id="PerfCommerce_Forms::submissions_delete" title="Delete" translate="title"
+                                  sortOrder="20"/>
+                    </resource>
                     <resource id="PerfCommerce_Forms::config" title="Forms Configuration" translate="title"
                               sortOrder="32"/>
                 </resource>

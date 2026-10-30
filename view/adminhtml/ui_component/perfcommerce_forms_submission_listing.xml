@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">perfcommerce_forms_submission_listing.perfcommerce_forms_submission_listing_data_source</item>
+        </item>
+    </argument>
+    <settings>
+        <spinner>perfcommerce_forms_submission_columns</spinner>
+        <deps>
+            <dep>perfcommerce_forms_submission_listing.perfcommerce_forms_submission_listing_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="perfcommerce_forms_submission_listing_data_source" component="Magento_Ui/js/grid/provider">
+        <settings>
+            <storageConfig>
+                <param name="indexField" xsi:type="string">submission_id</param>
+            </storageConfig>
+            <updateUrl path="mui/index/render"/>
+        </settings>
+        <aclResource>PerfCommerce_Forms::submissions</aclResource>
+        <dataProvider class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider"
+                      name="perfcommerce_forms_submission_listing_data_source">
+            <settings>
+                <requestFieldName>id</requestFieldName>
+                <primaryFieldName>submission_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <listingToolbar name="listing_top">
+        <settings>
+            <sticky>true</sticky>
+        </settings>
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <exportButton name="export_button"/>
+        <filters name="listing_filters">
+            <filterSelect name="store_id" provider="${ $.parentName }">
+                <settings>
+                    <options class="Magento\Store\Ui\Component\Listing\Column\Store\Options"/>
+                    <caption translate="true">All Store Views</caption>
+                    <label translate="true">Store View</label>
+                    <dataScope>store_id</dataScope>
+                    <imports>
+                        <link name="visible">ns = ${ $.ns }, index = ${ $.index }:visible</link>
+                    </imports>
+                </settings>
+            </filterSelect>
+        </filters>
+        <massaction name="listing_massaction">
+            <action name="resend">
+                <settings>
+                    <confirm>
+                        <message translate="true">Deliver the selected submissions again (email or HubSpot, as their form is set up now)?</message>
+                        <title translate="true">Resend submissions</title>
+                    </confirm>
+                    <url path="perfcommerce_forms/submission/massResend"/>
+                    <type>resend</type>
+                    <label translate="true">Resend</label>
+                </settings>
+            </action>
+            <action name="delete">
+                <settings>
+                    <confirm>
+                        <message translate="true">Are you sure you want to delete the selected submissions?</message>
+                        <title translate="true">Delete submissions</title>
+                    </confirm>
+                    <url path="perfcommerce_forms/submission/massDelete"/>
+                    <type>delete</type>
+                    <label translate="true">Delete</label>
+                </settings>
+            </action>
+        </massaction>
+        <paging name="listing_paging"/>
+    </listingToolbar>
+    <columns name="perfcommerce_forms_submission_columns">
+        <selectionsColumn name="ids">
+            <settings>
+                <indexField>submission_id</indexField>
+            </settings>
+        </selectionsColumn>
+        <column name="submission_id">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">ID</label>
+            </settings>
+        </column>
+        <column name="created_at" class="Magento\Ui\Component\Listing\Columns\Date"
+                component="Magento_Ui/js/grid/columns/date">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Submitted</label>
+                <sorting>desc</sorting>
+            </settings>
+        </column>
+        <column name="form_title">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Form</label>
+            </settings>
+        </column>
+        <column name="form_identifier">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Form Identifier</label>
+            </settings>
+        </column>
+        <column name="store_id" class="Magento\Store\Ui\Component\Listing\Column\Store">
+            <argument name="storeKey" xsi:type="string">store_id</argument>
+            <settings>
+                <label translate="true">Store View</label>
+                <bodyTmpl>ui/grid/cells/html</bodyTmpl>
+                <sortable>false</sortable>
+            </settings>
+        </column>
+        <column name="status" component="Magento_Ui/js/grid/columns/select">
+            <settings>
+                <options class="PerfCommerce\Forms\Model\Source\SubmissionStatus"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <label translate="true">Delivery Status</label>
+            </settings>
+        </column>
+        <column name="delivery_method" component="Magento_Ui/js/grid/columns/select">
+            <settings>
+                <options class="PerfCommerce\Forms\Model\Source\DeliveryMethod"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <label translate="true">Delivery</label>
+            </settings>
+        </column>
+        <column name="newsletter" component="Magento_Ui/js/grid/columns/select">
+            <settings>
+                <options class="Magento\Config\Model\Config\Source\Yesno"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <label translate="true">Newsletter</label>
+                <visible>false</visible>
+            </settings>
+        </column>
+        <column name="customer_id">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">Customer ID</label>
+                <visible>false</visible>
+            </settings>
+        </column>
+        <column name="payload_text">
+            <settings>
+                <label translate="true">Values</label>
+                <sortable>false</sortable>
+            </settings>
+        </column>
+        <column name="page_url">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Page</label>
+                <visible>false</visible>
+            </settings>
+        </column>
+        <column name="attempts">
+            <settings>
+                <label translate="true">Attempts</label>
+                <visible>false</visible>
+            </settings>
+        </column>
+        <actionsColumn name="actions" class="PerfCommerce\Forms\Ui\Component\Listing\Column\SubmissionActions">
+            <settings>
+                <indexField>submission_id</indexField>
+            </settings>
+        </actionsColumn>
+    </columns>
+</listing>

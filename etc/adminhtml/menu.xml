@@ -11,5 +11,8 @@
         <add id="PerfCommerce_Forms::forms" title="Forms" translate="title" module="PerfCommerce_Forms"
              sortOrder="30" parent="PerfCommerce_Base::perfcommerce" action="perfcommerce_forms/form/index"
              resource="PerfCommerce_Forms::forms"/>
+        <add id="PerfCommerce_Forms::submissions" title="Form Submissions" translate="title" module="PerfCommerce_Forms"
+             sortOrder="31" parent="PerfCommerce_Base::perfcommerce" action="perfcommerce_forms/submission/index"
+             resource="PerfCommerce_Forms::submissions"/>
     </menu>
 </config>

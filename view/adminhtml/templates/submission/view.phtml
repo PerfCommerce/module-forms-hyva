@@ -1,0 +1,149 @@
+<?php
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Helper\SecureHtmlRenderer;
+use PerfCommerce\Forms\Block\Adminhtml\Submission\View;
+
+/** @var View $block */
+/** @var Escaper $escaper */
+/** @var SecureHtmlRenderer $secureRenderer */
+
+$submission = $block->getSubmission();
+if ($submission === null) {
+    return;
+}
+$id = (int) $submission->getSubmissionId();
+?>
+<div class="page-actions-buttons pc-forms-submission-actions">
+    <a class="action-default back" href="<?= $escaper->escapeUrl($block->getUrl('*/*/')) ?>">
+        <span><?= $escaper->escapeHtml(__('Back')) ?></span>
+    </a>
+    <?php if ($block->canDelete()): ?>
+        <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/delete', ['id' => $id])) ?>"
+              class="pc-forms-inline-form" id="pc-forms-submission-delete">
+            <?= $block->getBlockHtml('formkey') ?>
+            <button type="submit" class="action-default">
+                <span><?= $escaper->escapeHtml(__('Delete')) ?></span>
+            </button>
+        </form>
+        <?= /* @noEscape */ $secureRenderer->renderEventListenerAsTag(
+            'onsubmit',
+            "return confirm('" . $escaper->escapeJs(__('Delete this submission?')) . "');",
+            '#pc-forms-submission-delete'
+        ) ?>
+    <?php endif; ?>
+    <?php if ($block->canResend()): ?>
+        <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/resend', ['id' => $id])) ?>"
+              class="pc-forms-inline-form">
+            <?= $block->getBlockHtml('formkey') ?>
+            <button type="submit" class="action-primary">
+                <span><?= $escaper->escapeHtml(__('Resend')) ?></span>
+            </button>
+        </form>
+    <?php endif; ?>
+</div>
+
+<section class="admin__page-section">
+    <div class="admin__page-section-title"><span class="title"><?= $escaper->escapeHtml(__('Values')) ?></span></div>
+    <table class="data-table admin__table-secondary">
+        <tbody>
+        <?php foreach ($block->getRows() as $row): ?>
+            <tr>
+                <th><?= $escaper->escapeHtml($row['label']) ?></th>
+                <td><?= /* @noEscape */ nl2br($escaper->escapeHtml($row['value'])) ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</section>
+
+<section class="admin__page-section">
+    <div class="admin__page-section-title"><span class="title"><?= $escaper->escapeHtml(__('Details')) ?></span></div>
+    <table class="data-table admin__table-secondary">
+        <tbody>
+            <tr>
+                <th><?= $escaper->escapeHtml(__('Form')) ?></th>
+                <td>
+                    <?php if ($block->getFormUrl()): ?>
+                        <a href="<?= $escaper->escapeUrl($block->getFormUrl()) ?>">
+                            <?= $escaper->escapeHtml($submission->getFormTitle()) ?>
+                        </a>
+                    <?php else: ?>
+                        <?= $escaper->escapeHtml($submission->getFormTitle()) ?>
+                        (<?= $escaper->escapeHtml(__('deleted')) ?>)
+                    <?php endif; ?>
+                    — <?= $escaper->escapeHtml($submission->getFormIdentifier()) ?>
+                </td>
+            </tr>
+            <tr>
+                <th><?= $escaper->escapeHtml(__('Submitted')) ?></th>
+                <td><?= $escaper->escapeHtml(
+                    $block->formatDate($submission->getCreatedAt(), \IntlDateFormatter::MEDIUM, true)
+                ) ?></td>
+            </tr>
+            <tr>
+                <th><?= $escaper->escapeHtml(__('Store View')) ?></th>
+                <td><?= $escaper->escapeHtml($block->getStoreName()) ?></td>
+            </tr>
+            <tr>
+                <th><?= $escaper->escapeHtml(__('Customer')) ?></th>
+                <td>
+                    <?php if ($block->getCustomerUrl()): ?>
+                        <a href="<?= $escaper->escapeUrl($block->getCustomerUrl()) ?>">
+                            #<?= (int) $submission->getCustomerId() ?>
+                        </a>
+                    <?php else: ?>
+                        <?= $escaper->escapeHtml(__('Guest')) ?>
+                    <?php endif; ?>
+                </td>
+            </tr>
+            <tr>
+                <th><?= $escaper->escapeHtml(__('Newsletter')) ?></th>
+                <td><?= $escaper->escapeHtml($submission->isNewsletter() ? __('Yes') : __('No')) ?></td>
+            </tr>
+            <tr>
+                <th><?= $escaper->escapeHtml(__('Page')) ?></th>
+                <td>
+                    <?= $escaper->escapeHtml((string) $submission->getPageTitle()) ?><br>
+                    <?= $escaper->escapeHtml((string) $submission->getPageUrl()) ?>
+                </td>
+            </tr>
+            <tr>
+                <th><?= $escaper->escapeHtml(__('Delivery')) ?></th>
+                <td>
+                    <?= $escaper->escapeHtml($submission->getDeliveryMethod()) ?> —
+                    <?= $escaper->escapeHtml($submission->getStatus()) ?>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Delivery Log')) ?></span>
+    </div>
+    <table class="data-table admin__table-primary">
+        <thead>
+            <tr>
+                <th><?= $escaper->escapeHtml(__('Time (UTC)')) ?></th>
+                <th><?= $escaper->escapeHtml(__('Status')) ?></th>
+                <th><?= $escaper->escapeHtml(__('Message')) ?></th>
+            </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($submission->getDeliveryLog() as $entry): ?>
+            <tr>
+                <td><?= $escaper->escapeHtml((string) ($entry['time'] ?? '')) ?></td>
+                <td><?= $escaper->escapeHtml((string) ($entry['status'] ?? '')) ?></td>
+                <td><?= $escaper->escapeHtml((string) ($entry['message'] ?? '')) ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</section>

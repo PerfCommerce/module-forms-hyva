@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <!-- Retention (GDPR): delete submissions older than perfcommerce_forms/retention/days. -->
+        <job name="perfcommerce_forms_purge_submissions" instance="PerfCommerce\Forms\Cron\PurgeSubmissions"
+             method="execute">
+            <schedule>30 3 * * *</schedule>
+        </job>
+    </group>
+</config>

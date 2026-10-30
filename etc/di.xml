@@ -69,6 +69,12 @@
             <argument name="enumClass" xsi:type="string">PerfCommerce\Forms\Api\Data\SuccessType</argument>
         </arguments>
     </virtualType>
+    <virtualType name="PerfCommerce\Forms\Model\Source\SubmissionStatus"
+                 type="PerfCommerce\Modal\Model\Source\EnumOptions">
+        <arguments>
+            <argument name="enumClass" xsi:type="string">PerfCommerce\Forms\Api\Data\SubmissionStatus</argument>
+        </arguments>
+    </virtualType>
     <virtualType name="PerfCommerce\Forms\Model\Source\ReplyToMode" type="PerfCommerce\Modal\Model\Source\EnumOptions">
         <arguments>
             <argument name="enumClass" xsi:type="string">PerfCommerce\Forms\Api\Data\ReplyToMode</argument>
@@ -123,12 +129,28 @@
         </arguments>
     </type>
 
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="perfcommerce_forms_purge_submissions" xsi:type="object">PerfCommerce\Forms\Console\Command\PurgeSubmissions</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <type name="PerfCommerce\Forms\Model\ResourceModel\Submission\Grid\Collection">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">perfcommerce_form_submission</argument>
+            <argument name="resourceModel" xsi:type="string">PerfCommerce\Forms\Model\ResourceModel\Submission</argument>
+        </arguments>
+    </type>
+
     <!-- Admin grid collection. Global scope on purpose: an area-scoped "collections" argument replaces the global one
          instead of merging with it, which would unregister every other module's grid collections in the admin. -->
     <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
         <arguments>
             <argument name="collections" xsi:type="array">
                 <item name="perfcommerce_forms_form_listing_data_source" xsi:type="string">PerfCommerce\Forms\Model\ResourceModel\Form\Grid\Collection</item>
+                <item name="perfcommerce_forms_submission_listing_data_source" xsi:type="string">PerfCommerce\Forms\Model\ResourceModel\Submission\Grid\Collection</item>
             </argument>
         </arguments>
     </type>
