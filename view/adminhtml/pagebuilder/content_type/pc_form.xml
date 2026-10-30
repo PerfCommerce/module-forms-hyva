@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<!--
+Page Builder content type "PerfCommerce Form". It saves the same widget directive as the "PerfCommerce Form" CMS widget
+({{widget type="PerfCommerce\Forms\Block\Widget\Form" form_id="…"}}), so the storefront renders and caches it exactly the same.
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_PageBuilder:etc/content_type.xsd">
+    <type name="pc_form"
+          label="PerfCommerce Form"
+          component="Magento_PageBuilder/js/content-type"
+          preview_component="PerfCommerce_Forms/js/content-type/pc-form/preview"
+          form="pagebuilder_pc_form_form"
+          menu_section="add_content"
+          icon="icon-pagebuilder-widgets"
+          sortOrder="45"
+          translate="label">
+        <parents default_policy="deny">
+            <parent name="root-container" policy="allow"/>
+            <parent name="row" policy="allow"/>
+            <parent name="column" policy="allow"/>
+            <parent name="tab-item" policy="allow"/>
+        </parents>
+        <children default_policy="deny"/>
+        <appearances>
+            <appearance default="true"
+                        name="default"
+                        preview_template="PerfCommerce_Forms/content-type/pc-form/default/preview"
+                        master_template="PerfCommerce_Forms/content-type/pc-form/default/master"
+                        reader="Magento_PageBuilder/js/master-format/read/configurable">
+                <elements>
+                    <element name="main">
+                        <style name="display" source="display" converter="Magento_PageBuilder/js/converter/style/display" preview_converter="Magento_PageBuilder/js/converter/style/preview/display"/>
+                        <style name="margins" storage_key="margins_and_padding" reader="Magento_PageBuilder/js/property/margins" converter="Magento_PageBuilder/js/converter/style/margins"/>
+                        <style name="padding" storage_key="margins_and_padding" reader="Magento_PageBuilder/js/property/paddings" converter="Magento_PageBuilder/js/converter/style/paddings"/>
+                        <attribute name="name" source="data-content-type"/>
+                        <attribute name="appearance" source="data-appearance"/>
+                        <html name="html"/>
+                        <css name="css_classes"/>
+                    </element>
+                </elements>
+                <converters>
+                    <converter component="PerfCommerce_Forms/js/content-type/pc-form/mass-converter/widget-directive"
+                               name="widget_directive">
+                        <config>
+                            <item name="html_variable" value="html"/>
+                        </config>
+                    </converter>
+                </converters>
+            </appearance>
+        </appearances>
+        <additional_data>
+            <!-- formConfig.options = [{value: form ID, label: "Title (identifier)", detail: "4 field(s), Email, inline"}] for the stage
+                 preview. Providers must sit inside an array item: Page Builder's additional data parser only accepts arrays at the
+                 top level (Modal DECISIONS M5). -->
+            <item name="formConfig" xsi:type="array">
+                <item name="options" xsi:type="object">PerfCommerce\Forms\Model\PageBuilder\FormOptionsProvider</item>
+            </item>
+        </additional_data>
+    </type>
+</config>

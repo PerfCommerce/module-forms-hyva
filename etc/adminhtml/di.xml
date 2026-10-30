@@ -22,4 +22,17 @@
             <argument name="modifierPool" xsi:type="object">PerfCommerceFormsFormModifierPool</argument>
         </arguments>
     </type>
+
+    <!-- Page Builder "PerfCommerce Form" content type: the single "Default" appearance. -->
+    <virtualType name="PerfCommerceFormsPageBuilderAppearance" type="Magento\PageBuilder\Model\Source\VisualSelect">
+        <arguments>
+            <argument name="optionsSize" xsi:type="string">large</argument>
+            <argument name="optionsData" xsi:type="array">
+                <item name="0" xsi:type="array">
+                    <item name="value" xsi:type="string">default</item>
+                    <item name="title" xsi:type="string" translate="true">Default</item>
+                </item>
+            </argument>
+        </arguments>
+    </virtualType>
 </config>

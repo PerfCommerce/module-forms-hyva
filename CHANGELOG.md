@@ -13,3 +13,13 @@ versioning: [SemVer](https://semver.org/).
 - Configuration (PerfCommerce → Forms): consent and newsletter checkbox texts (WYSIWYG, per store view), pform URL opening, async
   delivery, rate limit, HubSpot portal, retention; "Enable for PerfCommerce Forms" in the storefront reCAPTCHA settings.
 - `perfcommerce_forms` cache type; default email template "PerfCommerce Form Submission".
+- Storefront form (block, CMS widget "PerfCommerce Form", view model) with Hyvä markup, client-side validation and a JSON submit;
+  display as a PerfCommerce modal.
+- `POST /pcforms/submit`: form key, reCAPTCHA v3, honeypot, rate limit, server-side validation against the stored definition.
+- Delivery by email (PerfCommerce Base sender) or to HubSpot (server-side Forms Submission API), from the `perfcommerce.forms.process`
+  queue or inline; newsletter sign-up (core rules, double opt-in).
+- Prefill from the URL and the logged-in customer (private section `perfcommerce-forms`); `?pform=<identifier>` on CMS pages opens a
+  form in a modal from a cacheable fragment.
+- Submissions grid (filters, CSV export, payload viewer, resend, delete) and a nightly retention job
+  (`bin/magento perfcommerce:forms:purge-submissions`).
+- Page Builder content type "PerfCommerce Form" (Add Content section; stores the widget directive).

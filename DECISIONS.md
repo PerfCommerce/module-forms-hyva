@@ -325,3 +325,22 @@ MySQL message queue, developer mode, one store view (EUR only).
   collection text and order, view escaping and ACL, resend/mass resend/mass delete) but not clicked through; that needs the admin login.
 - **Tests:** unit 142; integration 79 (+ submission `IndexTest`, `ViewTest`, `ResendTest`, `Model\Retention\PurgerTest`,
   `Block\FormCacheTest`).
+
+## Milestone 8: Page Builder content type (owner's request, D17)
+- **Content type `pc_form`** "PerfCommerce Form" in the **Add Content** section (next to Modal's), icon `icon-pagebuilder-widgets`,
+  allowed in root/row/column/tab item, no children, one "Default" appearance; the element keeps Page Builder's show/hide,
+  margins/padding and CSS classes. Form `pagebuilder_pc_form_form` (extends `pagebuilder_base_form`) with one select, Form
+  (`Model\Source\FormOptions`); its layout handle `pagebuilder_pc_form_form.xml` exists (Modal M5: without it the edit panel spins).
+- **Master format = the widget directive** `{{widget type="PerfCommerce\Forms\Block\Widget\Form" form_id="…"}}` (mass converter,
+  nothing until a form is chosen). The only parameter is a numeric ID, so the core directive encoding is kept (Slider M6). Storefront
+  rendering, caching, modal display and page tags are exactly the widget's.
+- **Stage preview:** "Form: Title (identifier)" and "N field(s), Email|HubSpot, inline|modal" (+ "(disabled)"), from
+  `additional_data.formConfig.options` (`Model\PageBuilder\FormOptionsProvider`, nested in an array item, Modal M5). A deleted form
+  shows "This form no longer exists."
+- **Dependency:** `magento/module-page-builder` was already in composer `require` (M1); no `module.xml` sequence, as Modal/Slider.
+- **JS style:** the constructors are function expressions (`var Preview = function () {…};`), which PHPCS's JS rules accept.
+- **Verified:** demo CMS page `pc-forms-demo-pagebuilder` (ID 12) stores a row with a `pc_form` element for `pc-forms-demo-contact`;
+  the storefront renders it inside `data-content-type="pc_form"`. **Not verified yet:** the admin stage (panel entry, preview, edit
+  form) needs the admin login; dragging a new element can't be driven by synthetic events (Modal M5) and needs a manual check.
+- **Tests:** integration 82 (+ `PageBuilder\ContentTypeTest`: registered with form, section and provider; preview options with label,
+  field count, delivery, display and disabled; the stored master format renders the form).

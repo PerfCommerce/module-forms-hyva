@@ -1,0 +1,19 @@
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<div class="pagebuilder-content-type pagebuilder-pc-form"
+     event="{ mouseover: onMouseOver, mouseout: onMouseOut }, mouseoverBubble: false">
+    <div attr="data.main.attributes" ko-style="data.main.style" css="data.main.css">
+        <div class="pagebuilder-pc-form-placeholder">
+            <span class="pagebuilder-pc-form-icon icon-pagebuilder-widgets" aria-hidden="true"></span>
+            <span class="pagebuilder-pc-form-text">
+                <strong text="formLabel"></strong>
+                <span text="detailText"></span>
+            </span>
+        </div>
+    </div>
+    <render args="getOptions().template"></render>
+</div>
