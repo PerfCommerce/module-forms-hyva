@@ -123,9 +123,10 @@ class Form extends AbstractCachedBlock
      *
      * @param FormInterface $form
      * @param string $formHtml
+     * @param bool $withTrigger Render the form's trigger button (not for ?pform=, which opens the modal itself)
      * @return ModalBlock
      */
-    public function createModalBlock(FormInterface $form, string $formHtml): ModalBlock
+    public function createModalBlock(FormInterface $form, string $formHtml, bool $withTrigger = true): ModalBlock
     {
         /** @var ModalBlock $modal */
         $modal = $this->getLayout()->createBlock(ModalBlock::class, '', ['data' => ['inline' => [
@@ -133,7 +134,7 @@ class Form extends AbstractCachedBlock
             'title' => $form->getTitle(),
             'position' => $form->getModalPosition(),
             'width' => $form->getModalWidth(),
-            'trigger_label' => (string) $form->getModalTriggerLabel(),
+            'trigger_label' => $withTrigger ? (string) $form->getModalTriggerLabel() : '',
             'html' => $formHtml,
         ]]]);
 

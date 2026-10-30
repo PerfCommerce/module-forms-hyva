@@ -245,3 +245,48 @@ MySQL message queue, developer mode, one store view (EUR only).
   timeout retryable, missing portal/GUID); integration 49 (+ `Model\Delivery\HubSpotDeliveryTest` with a stubbed client: payload with
   email, newsletter property, hutk and consent, status delivered; a 400 marks the submission failed with HubSpot's message).
 - **Demo data:** form `pc-forms-demo-hubspot` (ID 3, HubSpot, placeholder GUID).
+
+## Milestone 6: newsletter, prefill, ?pform= opening
+- **Newsletter (`Model\Newsletter\Subscriber`, a delivery step):** only when the box was ticked (and shown). Core's rules: newsletter
+  enabled for the store view; a logged-in customer subscribes their account (`subscribeCustomer`); a guest needs "Allow Guest
+  Subscription", the first valid email field value is used, and if it belongs to a customer account of the website that account is
+  subscribed (as core's controller does). `SubscriptionManagerInterface` applies "Need to Confirm"; the delivery log notes
+  "subscribed" or "waiting for the confirmation email" (no email address in the log). Live: a guest submission ended with
+  "Newsletter: guest subscribed." and a `newsletter_subscriber` row with status 1.
+- **Section `perfcommerce-forms` (`CustomerData\FormsSection`):** firstname, lastname, email and the default billing address's
+  telephone; empty for guests. Registered in frontend `di.xml`; `sections.xml` reloads it after address save/delete (login, logout and
+  account edits already reload every section).
+- **Prefill (`js/forms.phtml`, D13):** fields with "Allow Prefill" and not hidden. `?<name>=` first (choices only take existing option
+  values; checkbox groups accept comma-separated values), then the section into fields that are still empty and untouched
+  (`input` events mark a field touched), matched by name, otherwise the first email / tel field. The page script keeps the latest
+  section data (from `private-content-loaded`, or Hyvä's `mage-cache-storage` for a form that starts later or is loaded by
+  ?pform=).
+- **?pform= (D10):** `Block\PformLoader` in `before.body.end` on `cms_page_view` and `cms_index_index` (also Magento's CMS 404 page,
+  which is a CMS page; not on product or account pages — checked live). It carries the generic `perfcommerce_form` tag, so saving the
+  Forms config (which can switch it off) purges CMS pages. The script exits without a valid `pform`; otherwise, after
+  `alpine:initialized`, it opens the form's modal if the page has it, scrolls to the form if it is inline on the page, or fetches
+  `GET /pcforms/form/modal/identifier/<id>/` (`Controller\Form\Modal`, layout handle `pcforms_form_modal`, 404 for bad/unknown/inactive
+  identifiers). `Block\Form\ModalFragment` renders the form (`inline_only`) inside Modal's inline block **without** the trigger button,
+  then each page script the rendered blocks declared (`hyva_js_template_dependencies`, plus Hyvä's registry) in a
+  `<template data-pc-forms-dep data-global="…">` (globals in `di.xml`: `hyva.modal`, `pcModal`, `pcForms`). The loader runs only the
+  scripts whose global is missing, intercepting `window.addEventListener` for `alpine:init`/`alpine:initialized` meanwhile and calling
+  those listeners itself, then inserts the dialog and opens it after `Alpine.nextTick`.
+- **Why read the blocks' declared dependencies:** Hyvä's `RegisterPageJsDependencies` observer only runs under a Hyvä theme; the
+  integration sandbox's frontend theme isn't one, so the fragment would have been empty there. The test also switches the design to
+  `Hyva/default`, because Hyvä only injects `$hyvaCsp` into templates then (its modal script uses it). Our own scripts get `HyvaCsp`
+  through `$viewModels` instead of `$hyvaCsp`, so they render under any theme.
+- **Verified live (headless Chromium):** `pc-forms-demo-empty` (no form, no modal) has the loader but no modal/forms JS;
+  `?pform=pc-forms-demo-contact&firstname=Max&topic=press` loads the fragment, defines `pcModal`/`pcForms`/`hyva.modal`, opens the
+  dialog with focus inside, prefills "Max" and "Press" from the URL, and the late-loaded form submits ("Thank you!"); on
+  `pc-forms-demo?pform=pc-forms-demo-modal` the existing modal opens without a request; console empty. Varnish serves the fragment and
+  the page with and without the parameter as HITs; the page HTML with and without `?pform=` differs only in core's per-entry form key
+  and section `data_id` (cache entries rendered at different times). Logged in as the demo customer: first/last name, email and phone
+  are prefilled, and the form HTML in the page response is byte-identical to the guest's (no customer data in it).
+- **FPC note (README):** Magento's VCL keeps unknown query parameters in the cache key, so each `?pform=` URL is its own (identical)
+  cache entry. To share the plain page's entry, add `pform` to the parameters the VCL strips.
+- **Demo data:** customer `pc-forms-demo-customer@example.com` (ID 1, billing phone +49 30 5550100; throwaway password, only in the
+  session scratchpad), newsletter subscriber `pc-forms-demo-newsletter@example.com`.
+- **Tests:** unit 142 (+ `Model\Newsletter\SubscriberTest`: no box, guest, double opt-in note, customer account, guest email of an
+  account, disabled/guest not allowed/no email); integration 55 (+ `Controller\Form\ModalTest`: dialog without trigger, the three script
+  templates, public cache header, noindex, tags; 404s; `Block\PformLoaderTest`: endpoint, generic tag, switched off;
+  `CustomerData\FormsSectionTest`: guest empty, customer details with the billing phone).

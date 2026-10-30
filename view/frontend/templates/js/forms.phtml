@@ -5,6 +5,7 @@
  */
 declare(strict_types=1);
 
+use Hyva\Theme\Model\ViewModelRegistry;
 use Hyva\Theme\ViewModel\HyvaCsp;
 
 /**
@@ -16,10 +17,13 @@ use Hyva\Theme\ViewModel\HyvaCsp;
  *   one JSON POST to the submit endpoint,
  * - success: the form is replaced by the success message (or the browser is redirected); errors are shown at the
  *   fields they belong to.
+ * - prefill (fields with "Allow Prefill", never hidden or fixed fields): ?<name>= from the URL first, then the
+ *   logged-in customer's "perfcommerce-forms" section (firstname, lastname, email, telephone) into fields still empty
+ *   and untouched.
  * Late-safe: when this script runs after Alpine has started (a form loaded by ?pform=), it registers right away.
  */
 
-/** @var HyvaCsp $hyvaCsp */
+/** @var ViewModelRegistry $viewModels */
 ?>
 <script>
     (() => {
@@ -30,6 +34,18 @@ use Hyva\Theme\ViewModel\HyvaCsp;
         const DECIMAL = /^-?\d{1,12}(\.(\d+))?$/;
         const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
         const TEXT_TYPES = ['text', 'email', 'tel', 'textarea', 'hidden'];
+        const SECTION = 'perfcommerce-forms';
+        const SECTION_KEYS = ['firstname', 'lastname', 'email', 'telephone'];
+
+        <?php /* Latest customer data; a form that starts later (deferred, or loaded by ?pform=) still gets it. */ ?>
+        let sectionData = null;
+        try {
+            const cached = JSON.parse(window.hyva.getBrowserStorage().getItem('mage-cache-storage') || '{}');
+            sectionData = cached[SECTION] || null;
+        } catch (e) {}
+        window.addEventListener('private-content-loaded', event => {
+            sectionData = (event.detail && event.detail.data && event.detail.data[SECTION]) || {};
+        });
 
         const format = (message, value) => String(message).replace('%1', value);
         const isEmpty = value => Array.isArray(value) ? value.length === 0 : value === '';
@@ -63,6 +79,25 @@ use Hyva\Theme\ViewModel\HyvaCsp;
                 return inputs[0] && inputs[0].checked ? '1' : '';
             }
             return inputs[0] ? String(inputs[0].value).trim() : '';
+        }
+
+        /** Set a field's value from prefill data (only valid option values for choices). */
+        function setValue(form, field, value) {
+            const inputs = inputsOf(form, field);
+            const values = String(value).split(',').map(item => item.trim());
+            if (field.type === 'checkbox_group' || field.type === 'radio') {
+                inputs.forEach(input => {
+                    if (values.includes(input.value)) input.checked = true;
+                });
+            } else if (field.type === 'checkbox') {
+                if (inputs[0]) inputs[0].checked = ['1', 'true', 'on', 'yes'].includes(values[0].toLowerCase());
+            } else if (inputs[0]) {
+                const input = inputs[0];
+                if (input.tagName === 'SELECT' && !Array.from(input.options).some(option => option.value === value)) {
+                    return;
+                }
+                input.value = String(value).slice(0, field.maxLength || 5000);
+            }
         }
 
         /** First problem of a value, or ''. */
@@ -137,13 +172,51 @@ use Hyva\Theme\ViewModel\HyvaCsp;
                 config: {},
                 submitting: false,
                 attempted: false,
+                touched: {},
 
                 init() {
                     this.config = JSON.parse(this.$el.dataset.pcFormConfig || '{}');
                     this.$refs.form.addEventListener('focusout', event => this.onFieldEvent(event));
                     this.$refs.form.addEventListener('change', event => this.onFieldEvent(event));
+                    this.$refs.form.addEventListener('input', event => {
+                        const wrapper = event.target.closest && event.target.closest('[data-pc-field]');
+                        if (wrapper) this.touched[wrapper.dataset.pcField] = true;
+                    });
+                    this.prefillFromUrl();
+                    if (sectionData) this.prefillFromSection(sectionData);
+                    window.addEventListener('private-content-loaded', event => {
+                        const data = event.detail && event.detail.data;
+                        this.prefillFromSection((data && data[SECTION]) || {});
+                    });
                     const detail = {form: this.config.form, el: this.$el};
                     window.dispatchEvent(new CustomEvent('pc-form-init', {detail}));
+                },
+
+                prefillable() {
+                    return this.config.fields.filter(field => field.prefill && field.type !== 'hidden');
+                },
+
+                prefillFromUrl() {
+                    const params = new URLSearchParams(window.location.search);
+                    this.prefillable().forEach(field => {
+                        const value = params.get(field.name);
+                        if (value !== null && value !== '') setValue(this.$refs.form, field, value);
+                    });
+                },
+
+                /** Customer data into empty, untouched fields: by name, else the first email/tel field. */
+                prefillFromSection(data) {
+                    const fields = this.prefillable();
+                    const byName = name => fields.find(field => field.name === name);
+                    const fallback = {email: 'email', telephone: 'tel'};
+                    SECTION_KEYS.forEach(key => {
+                        const field = byName(key) || (fallback[key] && fields.find(item => item.type === fallback[key]
+                            && !SECTION_KEYS.includes(item.name)));
+                        const value = data[key];
+                        if (!field || !value || this.touched[field.name]) return;
+                        if (!isEmpty(valueOf(this.$refs.form, field))) return;
+                        setValue(this.$refs.form, field, value);
+                    });
                 },
 
                 /** After a first submit attempt, re-check a field when the shopper leaves or changes it. */
@@ -317,4 +390,4 @@ use Hyva\Theme\ViewModel\HyvaCsp;
         window.Alpine ? register() : window.addEventListener('alpine:init', register, {once: true});
     })();
 </script>
-<?php $hyvaCsp->registerInlineScript() ?>
+<?php $viewModels->require(HyvaCsp::class)->registerInlineScript() ?>

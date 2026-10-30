@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+-->
+<layout xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/layout_generic.xsd">
+    <container name="root">
+        <!-- The controller sets the identifier. Cacheable: the full page cache stores the response, tagged with the
+             form's identities (DECISIONS D10). -->
+        <block class="PerfCommerce\Forms\Block\Form\ModalFragment" name="pcforms.modal.fragment"/>
+    </container>
+</layout>

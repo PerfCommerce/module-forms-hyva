@@ -1,0 +1,87 @@
+<?php
+/**
+ * Copyright © PerfCommerce. All rights reserved.
+ * See LICENSE for license details.
+ */
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Magento\Framework\Escaper;
+use PerfCommerce\Forms\Block\PformLoader;
+
+/**
+ * "?pform=<identifier>" on CMS pages (DECISIONS D10). Exits at once without the parameter. Otherwise, after Alpine has
+ * started: opens the form's modal if the page has it, scrolls to the form if it is on the page inline, or fetches the
+ * form in a PerfCommerce modal from the cacheable fragment endpoint. The fragment's page scripts (Hyvä modal,
+ * PerfCommerce modal, forms) run only when their global doesn't exist yet; their "alpine:init" listeners are collected
+ * and called right away, because Alpine has already started.
+ */
+
+/** @var PformLoader $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+?>
+<script>
+    (() => {
+        const id = new URLSearchParams(window.location.search).get('pform');
+        if (!id || !/^[a-z][a-z0-9_-]{0,127}$/.test(id)) return;
+        const modalId = 'code-pcform-' + id;
+        const url = '<?= $escaper->escapeJs($block->getEndpointUrl()) ?>identifier/' + encodeURIComponent(id) + '/';
+
+        const hasGlobal = path => path.split('.').reduce((obj, key) => obj && obj[key], window) !== undefined;
+        const open = () => window.pcModal.open(modalId);
+
+        function runScripts(templates) {
+            const alpineListeners = [];
+            const addEventListener = window.addEventListener;
+            window.addEventListener = function (type, listener, options) {
+                if (type === 'alpine:init' || type === 'alpine:initialized') {
+                    alpineListeners.push(listener);
+                    return;
+                }
+                return addEventListener.call(this, type, listener, options);
+            };
+            try {
+                templates.forEach(template => {
+                    if (template.dataset.global && hasGlobal(template.dataset.global)) return;
+                    template.content.querySelectorAll('script').forEach(original => {
+                        const script = document.createElement('script');
+                        script.textContent = original.textContent;
+                        document.head.appendChild(script);
+                    });
+                });
+            } finally {
+                window.addEventListener = addEventListener;
+            }
+            alpineListeners.forEach(listener => listener());
+        }
+
+        function start() {
+            if (document.querySelector('[data-dialog-ref-name="pc-modal-' + modalId + '"]') && window.pcModal) {
+                open();
+                return;
+            }
+            const inline = document.querySelector('[data-pc-form="' + id + '"]');
+            if (inline) {
+                inline.scrollIntoView({block: 'start'});
+                return;
+            }
+            fetch(url, {credentials: 'same-origin'})
+                .then(response => response.ok ? response.text() : Promise.reject(response.status))
+                .then(html => {
+                    const container = document.createElement('div');
+                    container.innerHTML = html;
+                    const templates = Array.from(container.querySelectorAll('template[data-pc-forms-dep]'));
+                    templates.forEach(template => template.remove());
+                    runScripts(templates);
+                    document.body.appendChild(container);
+                    window.Alpine.nextTick(() => setTimeout(open));
+                })
+                .catch(() => {<?php /* Unknown or inactive form: the page stays as it is. */ ?>});
+        }
+
+        window.Alpine ? start() : window.addEventListener('alpine:initialized', start, {once: true});
+    })();
+</script>
+<?php $viewModels->require(HyvaCsp::class)->registerInlineScript() ?>

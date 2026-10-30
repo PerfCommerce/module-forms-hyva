@@ -103,6 +103,26 @@
         </arguments>
     </type>
 
+    <!-- Steps before delivery (Processor), in order. -->
+    <type name="PerfCommerce\Forms\Model\Delivery\Processor">
+        <arguments>
+            <argument name="steps" xsi:type="array">
+                <item name="newsletter" xsi:type="object">PerfCommerce\Forms\Model\Newsletter\Subscriber</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- ?pform= fragment: page script template => global it defines (the loader skips scripts already on the page). -->
+    <type name="PerfCommerce\Forms\Block\Form\ModalFragment">
+        <arguments>
+            <argument name="globals" xsi:type="array">
+                <item name="Hyva_Theme::page/js/modal.phtml" xsi:type="string">hyva.modal</item>
+                <item name="PerfCommerce_Modal::js/modal.phtml" xsi:type="string">pcModal</item>
+                <item name="PerfCommerce_Forms::js/forms.phtml" xsi:type="string">pcForms</item>
+            </argument>
+        </arguments>
+    </type>
+
     <!-- Admin grid collection. Global scope on purpose: an area-scoped "collections" argument replaces the global one
          instead of merging with it, which would unregister every other module's grid collections in the admin. -->
     <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
