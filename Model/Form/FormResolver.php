@@ -12,7 +12,8 @@ use PerfCommerce\Forms\Api\Data\FormInterface;
 use PerfCommerce\Forms\Api\FormRepositoryInterface;
 
 /**
- * The form a storefront request asks for: by identifier (store-aware) or by ID, active and visible in the store view.
+ * The form a storefront request asks for: by identifier (store-aware), by ID, or declared in code ("code-…"); active
+ * and visible in the store view.
  *
  * One place for the visibility rules, used by the block, the pform endpoint and the submit endpoint.
  */
@@ -20,9 +21,11 @@ class FormResolver
 {
     /**
      * @param FormRepositoryInterface $formRepository
+     * @param CodeFormPool $codeFormPool
      */
     public function __construct(
-        private readonly FormRepositoryInterface $formRepository
+        private readonly FormRepositoryInterface $formRepository,
+        private readonly CodeFormPool $codeFormPool
     ) {
     }
 
@@ -38,6 +41,12 @@ class FormResolver
         $value = is_int($identifierOrId) ? (string) $identifierOrId : strtolower(trim($identifierOrId));
         if ($value === '' || $value === '0') {
             return null;
+        }
+        if ($this->codeFormPool->isCodeIdentifier($value)) {
+            $form = $this->codeFormPool->get($value);
+            return $form !== null && $form->isActive() && array_intersect($form->getStoreIds(), [0, $storeId])
+                ? $form
+                : null;
         }
         try {
             if (!ctype_digit($value)) {

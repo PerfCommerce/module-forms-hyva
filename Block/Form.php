@@ -18,6 +18,7 @@ use PerfCommerce\Forms\Api\Data\FormInterface;
 use PerfCommerce\Forms\Model\Cache\Type as CacheType;
 use PerfCommerce\Forms\Model\Config;
 use PerfCommerce\Forms\Model\Form as FormModel;
+use PerfCommerce\Forms\Model\Form\CodeForm;
 use PerfCommerce\Forms\Model\Form\Field;
 use PerfCommerce\Forms\Model\Form\FormResolver;
 use PerfCommerce\Forms\Model\Form\RenderRegistry;
@@ -393,6 +394,10 @@ class Form extends AbstractCachedBlock
     {
         $identifier = $this->getRequestedIdentifier();
         $tags = $identifier !== '' && !ctype_digit($identifier) ? [FormModel::CACHE_TAG . '_' . $identifier] : [];
+        if ($this->getForm() instanceof CodeForm) {
+            // Nothing stored to tag; the generic tag still purges the page after a configuration change.
+            return [FormModel::CACHE_TAG];
+        }
 
         return array_values(array_unique([...parent::getIdentities(), ...$tags]));
     }

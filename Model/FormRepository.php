@@ -50,6 +50,9 @@ class FormRepository implements FormRepositoryInterface
         if (!$form instanceof Form) {
             throw new CouldNotSaveException(__('Unsupported form implementation %1.', get_class($form)));
         }
+        if ($form instanceof Form\CodeForm) {
+            throw new CouldNotSaveException(__('Forms declared in code can\'t be saved.'));
+        }
         $form->setIdentifier(strtolower(trim($form->getIdentifier())));
         // Normalise the fields to their JSON form (rows set as an array, positions renumbered).
         $form->setFields($form->getFields());

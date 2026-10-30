@@ -344,3 +344,32 @@ MySQL message queue, developer mode, one store view (EUR only).
   form) needs the admin login; dragging a new element can't be driven by synthetic events (Modal M5) and needs a manual check.
 - **Tests:** integration 82 (+ `PageBuilder\ContentTypeTest`: registered with form, section and provider; preview options with label,
   field count, delivery, display and disabled; the stored master format renders the form).
+
+## Milestone 9: forms declared in code (owner's request, D14/D17)
+- **Registry in di.xml (D14):** `Model\Form\CodeFormPool` (`forms` argument: identifier => settings), built on first use by
+  `Model\Form\CodeFormBuilder` into an unsaved `Model\Form\CodeForm` (extends `Model\Form`) and validated by the same `Validator`
+  (`declaredInCode: true`, so the `code-` prefix is required; stored forms can't use it, M1). The submit endpoint and the delivery
+  consumer read the same definition, which a template or layout argument couldn't provide.
+- **Settings** = the stored form's field names (`title`, `fields` rows with nested `options`, `delivery_method`, `email_to`, …,
+  `store_ids`, default `[0]`). Booleans accept di.xml strings; item names may be keys; translatable di strings (`Phrase`) become strings.
+  Unknown keys are errors (typos). Every problem is reported in one message.
+- **Errors:** an invalid declaration throws `\InvalidArgumentException` in developer mode; otherwise it is logged once and the form
+  doesn't exist (renders nothing, submit answers 404).
+- **One path:** `FormResolver` resolves `code-…` identifiers from the pool (active + store view rules); `FormLoader` finds the form of a
+  submission with `form_id` NULL and a `code-` identifier (submissions of deleted forms have no such identifier); `FormRepository`
+  refuses to save a `CodeForm`. Block, view model, modal display, `?pform=`, prefill, newsletter and delivery are shared.
+- **Caching:** no ID, so `AbstractCachedBlock` doesn't block-cache it (nothing stored could clean an entry); the block returns only the
+  generic `perfcommerce_form` tag (configuration changes still purge the page).
+- **Verified live with a temporary declaration** (`code-live-demo` in the module's `etc/di.xml` and a theme layout file
+  `Magento_Cms/layout/cms_page_view_id_pc-forms-demo-empty.xml`; both removed afterwards, with the empty `Magento_Cms` folder created for
+  it): rendered on the page with its submit label and URL prefill, submitted ("Declared in code."), `?pform=code-live-demo` opened it in a
+  modal on another CMS page, the consumer delivered submission 13 (`form_id` NULL, identifier kept), console empty.
+- **Tests:** unit 145 (+ `CodeFormPoolTest`: built once, unknown, developer mode throws, otherwise logged once and null); integration 86
+  (+ `Block\CodeFormTest`: di-style string settings rendered through the block and the view model (modal), only the generic tag, not
+  block-cached; server validation, storage with `form_id` NULL and delivery; every problem of an invalid declaration; save refused).
+
+## Open items (2026-10-30)
+- **Admin browser checks** (form builder dynamic rows and pickers, submissions grid/export/viewer, Page Builder stage) need the admin
+  login; integration tests cover the server side.
+- **HubSpot live check** needs the test portal ID and form GUID (M5). **reCAPTCHA live check** needs v3 test keys; the server path is
+  covered with a stubbed verifier (M3).

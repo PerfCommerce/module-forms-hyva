@@ -13,15 +13,18 @@ use PerfCommerce\Forms\Api\Data\SubmissionInterface;
 use PerfCommerce\Forms\Api\FormRepositoryInterface;
 
 /**
- * The form of a stored submission, for delivery and Resend (also when it has been disabled since); null when deleted.
+ * The form of a stored submission, for delivery and Resend (also when it has been disabled since), stored or declared
+ * in code; null when deleted.
  */
 class FormLoader
 {
     /**
      * @param FormRepositoryInterface $formRepository
+     * @param CodeFormPool $codeFormPool
      */
     public function __construct(
-        private readonly FormRepositoryInterface $formRepository
+        private readonly FormRepositoryInterface $formRepository,
+        private readonly CodeFormPool $codeFormPool
     ) {
     }
 
@@ -35,7 +38,9 @@ class FormLoader
     {
         $formId = $submission->getFormId();
         if ($formId === null) {
-            return null;
+            // A form declared in code (submissions of deleted forms have no ID and no "code-" identifier).
+            $identifier = $submission->getFormIdentifier();
+            return $this->codeFormPool->isCodeIdentifier($identifier) ? $this->codeFormPool->get($identifier) : null;
         }
         try {
             return $this->formRepository->getById($formId);

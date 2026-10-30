@@ -23,3 +23,5 @@ versioning: [SemVer](https://semver.org/).
 - Submissions grid (filters, CSV export, payload viewer, resend, delete) and a nightly retention job
   (`bin/magento perfcommerce:forms:purge-submissions`).
 - Page Builder content type "PerfCommerce Form" (Add Content section; stores the widget directive).
+- Forms declared in code (`code-` identifiers, registered in `di.xml` via `CodeFormPool`) through the same rendering, submit and
+  delivery.
